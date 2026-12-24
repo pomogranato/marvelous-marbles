@@ -174,7 +174,6 @@ export default function App() {
   const [view, setView] = useState(saved?.view || "3d");
   const [rot, setRot] = useState(saved?.rot || 0);
   const [upto3d, setUpto3d] = useState(null);
-  useEffect(() => { setUpto3d(null); }, [plan]);
   const [history, setHistory] = useState(saved?.history || []);
   const [flash, setFlash] = useState("");
 
@@ -191,6 +190,7 @@ export default function App() {
     try { return generateAny(size, style, inv, seed); }
     catch (e) { return { error: "Unerwarteter Fehler: " + e.message }; }
   }, [size, style, inv, seed]);
+  useEffect(() => { setUpto3d(null); }, [plan]);
 
   const applyPreset = (id) => { setPresetId(id); setInv({ ...PRESETS[id].inv }); };
   const verdict = (v) => {

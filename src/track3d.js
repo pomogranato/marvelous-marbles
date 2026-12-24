@@ -200,7 +200,7 @@ function buildTerminal(p, mat) {
   for (let dx = -0.5; dx < p.bw - 0.4; dx += 1) {
     for (let dy = -0.5; dy < p.bh - 0.4; dy += 1) {
       const sx = p.bx + 0.5 + dx, sy = p.by + 0.5 + dy;
-      if (Math.hypot(sx - cx, sy - cy) < 0.75) continue;
+      if (Math.hypot(sx - cx, sy - cy) < 0.3) continue;
       addStud(g, sx, sy, z0, mat);
     }
   }
