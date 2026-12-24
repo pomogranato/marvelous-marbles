@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { tp, D, COLORS, SIZES, STYLES, PRESETS, PIECE_ROWS, generateAny } from "./engine";
+import Iso3D from "./Iso3D";
 
 /* ---------- Darstellungs-Helfer ---------- */
 const colName = (x) => { let s = "", n = x + 1; while (n > 0) { n--; s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26); } return s; };
@@ -169,12 +170,14 @@ export default function App() {
   const [seed, setSeed] = useState(saved?.seed || newSeed());
   const [tab, setTab] = useState("plan");
   const [marbleOn, setMarbleOn] = useState(saved?.marbleOn !== false);
+  const [view, setView] = useState(saved?.view || "3d");
+  const [rot, setRot] = useState(saved?.rot || 0);
   const [history, setHistory] = useState(saved?.history || []);
   const [flash, setFlash] = useState("");
 
   useEffect(() => {
-    saveState({ size, style, presetId, inv, seed, marbleOn, history });
-  }, [size, style, presetId, inv, seed, marbleOn, history]);
+    saveState({ size, style, presetId, inv, seed, marbleOn, view, rot, history });
+  }, [size, style, presetId, inv, seed, marbleOn, view, rot, history]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(""), 3000);
@@ -302,7 +305,32 @@ export default function App() {
                 {plan.tun > 0 ? <Chip tone="bg-blue-100 text-blue-700">{plan.tun} Tunnel</Chip> : null}
                 <Chip tone="bg-orange-100 text-orange-800">{plan.towers.length} Stütztürme (ca. {plan.bricks} Bausteine)</Chip>
               </div>
-              <PlanSvg plan={plan} marble={marbleOn} showTowers />
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <div className="flex rounded-xl overflow-hidden border border-slate-200">
+                  <button onClick={() => setView("3d")}
+                    className={"px-3.5 py-2 text-sm font-semibold " + (view === "3d" ? "bg-slate-800 text-white" : "bg-white text-slate-600 hover:bg-slate-50")}>
+                    🏗️ 3D-Ansicht
+                  </button>
+                  <button onClick={() => setView("2d")}
+                    className={"px-3.5 py-2 text-sm font-semibold " + (view === "2d" ? "bg-slate-800 text-white" : "bg-white text-slate-600 hover:bg-slate-50")}>
+                    🗺️ Draufsicht
+                  </button>
+                </div>
+                {view === "3d" ? (
+                  <div className="flex rounded-xl overflow-hidden border border-slate-200">
+                    <button onClick={() => setRot((rot + 3) % 4)} title="Nach links drehen"
+                      className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50">⟲</button>
+                    <button onClick={() => setRot((rot + 1) % 4)} title="Nach rechts drehen"
+                      className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">⟳</button>
+                  </div>
+                ) : null}
+                <span className="text-xs text-slate-400">
+                  {view === "3d" ? "Isometrische Ansicht wie in der Bauanleitung – mit den Pfeilen um die Bahn drehen." : "Draufsicht mit Raster für genaue Positionen."}
+                </span>
+              </div>
+              {view === "3d"
+                ? <Iso3D plan={plan} rot={rot} marble={marbleOn} showTowers />
+                : <PlanSvg plan={plan} marble={marbleOn} showTowers />}
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#FFC107] align-middle" /> Bahnen</span>
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#EF5350] align-middle" /> Kurven</span>
