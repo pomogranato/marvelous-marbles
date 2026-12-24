@@ -328,14 +328,20 @@ export default function App() {
           ))}
         </div>
 
-        {plan.error && !activeModel ? (
+        {plan.error ? (
           <div className="bg-white rounded-2xl shadow p-6">
             <div className="text-3xl mb-2">🤔</div>
-            <h2 className="font-bold text-lg mb-1">Hier ist der Generator nicht losgefahren</h2>
+            <h2 className="font-bold text-lg mb-1">{activeModel ? "Diese fertige Anleitung ist leider fehlerhaft" : "Hier ist der Generator nicht losgefahren"}</h2>
             <p className="text-sm text-slate-600 mb-4">{plan.error}</p>
             <div className="flex gap-2">
-              <button onClick={() => setSeed(newSeed())} className="rounded-full bg-amber-400 hover:bg-amber-300 font-bold px-4 py-2 text-sm">🎲 Neue Bahn</button>
-              <button onClick={() => setTab("inv")} className="rounded-full bg-slate-800 text-white font-bold px-4 py-2 text-sm">Bestand prüfen</button>
+              {activeModel ? (
+                <button onClick={() => { setModelId(null); setTab("models"); }} className="rounded-full bg-slate-800 text-white font-bold px-4 py-2 text-sm">📖 Zur Übersicht</button>
+              ) : (
+                <>
+                  <button onClick={() => setSeed(newSeed())} className="rounded-full bg-amber-400 hover:bg-amber-300 font-bold px-4 py-2 text-sm">🎲 Neue Bahn</button>
+                  <button onClick={() => setTab("inv")} className="rounded-full bg-slate-800 text-white font-bold px-4 py-2 text-sm">Bestand prüfen</button>
+                </>
+              )}
             </div>
           </div>
         ) : null}
