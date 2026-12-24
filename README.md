@@ -27,7 +27,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
 - 🏆 **Verifikation & Verlauf**: Bewertung gebauter Bahnen, jede Bahn über ihren Code jederzeit exakt reproduzierbar
-- 🧰 **Bestandsverwaltung**: Set-Vorlagen der original Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
+- 🧰 **Bestandsverwaltung**: Set-Vorlagen der originalen Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
 - 🐭🦊🐲 **Größen** klein/mittel/groß und **Stile** (gemischt, kurvenreich, rasant)
 
 ## Schnellstart
