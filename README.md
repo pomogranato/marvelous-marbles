@@ -22,7 +22,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 ## Features (Stand v0.1)
 
 - 🎲 **Zufallsgenerator** mit Namen, Spannungs- und Schwierigkeitswert pro Bahn
-- 🗺️ **Bauplan-Ansicht**: Draufsicht mit farbigen Bahnelementen, Laufrichtungs-Pfeilen, Ebenen-Nummern, Stütztürmen, Tunneln und animierter Kugel
+- 🗺️ **Bauplan-Ansicht**: Isometrische 3D-Ansicht im Stil der Hubelino-Anleitungen (drehbar, mit Stütztürmen, Tunneln, Gefälle und animierter Kugel) plus klassische Draufsicht mit farbigen Bahnelementen, Laufrichtungs-Pfeilen, Ebenen-Nummern, Stütztürmen und Tunneln
 - 🧱 **Schritt-für-Schritt-Anleitung**: Phase Stütztürme, dann jedes Teil einzeln mit Position (Spalte/Reihe), Ausrichtung, Ebene und Mini-Karte mit Hervorhebung
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
