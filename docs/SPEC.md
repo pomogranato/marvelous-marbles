@@ -23,13 +23,14 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 | FR-9 | **pi-System-Unterstützung**: Elementtypen des neueren Hubelino-pi-Systems. | 🔜 Roadmap |
 | FR-10 | **Bahn-Editor**: eigene Bahnen zeichnen und prüfen lassen. | 🔜 Roadmap |
 | FR-11 | **PDF-Export** der Anleitung zum Ausdrucken. | 🔜 Roadmap |
-| FR-12 | **3D-Vorschau** der Bahn. | 🔜 Roadmap |
+| FR-12 | **3D-Vorschau** der Bahn: Echte Three.js-Szene mit profilgetreuem Laufkanal (U-Profil mit Seitenwänden), Noppen auf Fahrbahn und Stütztürmen, Tunneldächern als Bogen, Trichter/Becher an Start/Ziel, Schattenwurf, freier Kamerafahrt (Orbit) und Baufortschritt-Regler (Baustände). | ✅ v0.2 |
 
 ## 2. Nichtfunktionale Anforderungen
 
 - **Determinismus:** Gleicher (Größe, Stil, Bestand, Seed) ergibt immer denselben Plan. Grundlage: mulberry32-PRNG, seeded per String-Hash.
 - **Robustheit:** Klemmende Generierungsläufe werden automatisch wiederholt (bis 250 Versuche pro Seed, danach bis zu 5 abgeleitete Seeds); scheitert alles, erscheint eine verständliche Meldung mit Handlungsvorschlag.
 - **Reine Engine:** `src/engine.js` enthält keine UI-Abhängigkeiten (pure Funktionen), damit sie testbar bleibt und später auch außerhalb von React (z. B. CLI, Server) laufen kann.
+- **3D-Darstellung:** `src/track3d.js` baut die Geometrie rein aus Engine-Daten (pure Abhängigkeit: three.js); die 3D-Ansicht (`src/Scene3D.jsx`) ist von der Engine entkoppelt.
 - **Lokal & offline:** Die App läuft vollständig im Browser ohne Backend; Bestand, Einstellungen und Verlauf werden lokal gespeichert (localStorage).
 - **Kindgerechte Sprache:** UI-Texte für Kinder ab ca. 4–5 Jahren verständlich, mit Emojis und kurzen Sätzen.
 - **Ehrlichkeit:** Der App sind ihre Grenzen bewusst (Stütztürme und Physik sind Schätzungen); die Familie ist die eigentliche Instanz der Verifikation.
