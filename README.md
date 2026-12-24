@@ -27,6 +27,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
 - 🏆 **Verifikation & Verlauf**: Bewertung gebauter Bahnen, jede Bahn über ihren Code jederzeit exakt reproduzierbar
+- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (5 eigene Entwürfe von mini bis mega) mit Mini-Vorschau, 2D-/3D-Ansicht, Schritt-für-Schritt und Stückliste – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
 - 🧰 **Bestandsverwaltung**: Set-Vorlagen der originalen Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
 - 🐭🦊🐲 **Größen** klein/mittel/groß und **Stile** (gemischt, kurvenreich, rasant)
 
@@ -47,7 +48,10 @@ marvelous-marbles/
 │   └── SPEC.md        # Anforderungen, Domänenmodell, Algorithmus, Roadmap
 ├── src/
 │   ├── engine.js      # Kern: Geometrie, Kollisionsprüfung, Zufallsgenerator (pure Logik, kein React)
-│   ├── App.jsx        # UI: Bauplan, Schritt-für-Schritt, Stückliste, Bestand, Verlauf
+│   ├── models.js      # Fertige Bauanleitungen: Modell-Daten + Builder (nutzt die Engine)
+│   ├── track3d.js     # 3D-Geometrie der Bahnelemente (Three.js, aus Engine-Daten)
+│   ├── Scene3D.jsx    # 3D-Ansicht: Kamera, Licht, Orbit-Steuerung, rollende Kugel
+│   ├── App.jsx        # UI: Bauplan, fertige Anleitungen, Schritt-für-Schritt, Stückliste, Bestand, Verlauf
 │   ├── main.jsx       # Einstieg
 │   └── index.css      # Tailwind-Einbindung
 ├── index.html
