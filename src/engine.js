@@ -196,7 +196,7 @@ function attempt(rng, P, style, inv, startLevel, target) {
     }
     if (!cands.length) {
       if (level === 0) {
-        const ep = (used.terminal || 0) < inv.terminal || 0 ? tryPlace(D.end, ox, oy, dir, 0, occ, W, H) : null;
+        const ep = (used.terminal || 0) < (inv.terminal || 0) ? tryPlace(D.end, ox, oy, dir, 0, occ, W, H) : null;
         if (ep) { commit("end", ep); return { pieces, used, occ, maxFlat, startLevel }; }
       }
       return null;
