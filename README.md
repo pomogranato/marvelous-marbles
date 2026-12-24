@@ -16,7 +16,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 2. **Immer neue Ideen:** Die App muss per Zufall immer neue Baupläne, Ideen und ganze Bauwerke generieren, uns gehen nie die Anleitungen aus.
 3. **Verrückt & spannend:** Die Bahnen sollen überraschend, spannend und interessant sein (Kurven, Kehren, Tunnel, Über- und Unterführungen).
 4. **Größe einstellbar:** klein, mittel, groß.
-5. **Set einstellbar:** Auswahl des Hubelino-Sets, das man besitzt (Start: das große Set). Der Generator verbaut nur vorhandene Teile.
+5. **Set einstellbar:** Auswahl des Hubelino-Sets, das man besitzt (Start: Baukasten maxi). Der Generator verbaut nur vorhandene Teile.
 6. **Nachbauen & verifizieren:** Wir bauen die Pläne nach und sagen der App, ob sie eine gute Idee waren oder was verbessert werden muss.
 
 ## Features (Stand v0.1)
@@ -27,7 +27,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
 - 🏆 **Verifikation & Verlauf**: Bewertung gebauter Bahnen, jede Bahn über ihren Code jederzeit exakt reproduzierbar
-- 🧰 **Bestandsverwaltung**: Set-Vorlagen (großes Set 352 Teile, Erweiterung 156 Bahnelemente, kleines Set) und freie Zähler je Teiltyp
+- 🧰 **Bestandsverwaltung**: Set-Vorlagen der original Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
 - 🐭🦊🐲 **Größen** klein/mittel/groß und **Stile** (gemischt, kurvenreich, rasant)
 
 ## Schnellstart

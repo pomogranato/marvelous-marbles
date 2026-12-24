@@ -165,8 +165,9 @@ export default function App() {
   const saved = useMemo(loadState, []);
   const [size, setSize] = useState(saved?.size || "gross");
   const [style, setStyle] = useState(saved?.style || "gemischt");
-  const [presetId, setPresetId] = useState(saved?.presetId || "baukasten352");
-  const [inv, setInv] = useState(saved?.inv || PRESETS.baukasten352.inv);
+  const initialPresetId = !saved ? "maxi213" : PRESETS[saved.presetId] ? saved.presetId : "custom";
+  const [presetId, setPresetId] = useState(initialPresetId);
+  const [inv, setInv] = useState(saved?.inv || (PRESETS[initialPresetId] || PRESETS.maxi213).inv);
   const [seed, setSeed] = useState(saved?.seed || newSeed());
   const [tab, setTab] = useState("plan");
   const [marbleOn, setMarbleOn] = useState(saved?.marbleOn !== false);
@@ -502,6 +503,9 @@ export default function App() {
                 ))}
                 {presetId === "custom" ? <span className="rounded-full px-4 py-2 text-sm font-semibold bg-slate-800 text-white">Eigener Bestand</span> : null}
               </div>
+              {PRESETS[presetId] ? (
+                <p className="text-xs text-slate-500 mt-2">Offizieller Set-Inhalt ({PRESETS[presetId].label}): {PRESETS[presetId].desc}</p>
+              ) : null}
             </div>
             <div className="bg-white rounded-2xl shadow p-5">
               <div className="grid sm:grid-cols-2 gap-2">
@@ -525,7 +529,7 @@ export default function App() {
                 ))}
               </div>
               <p className="text-xs text-slate-500 mt-3">
-                Hinweis: Die Stückzahlen der Set-Vorlagen stammen aus den Set-Inhaltsangaben. Wenn euer Set anders aussieht (z.B. das neuere pi-System mit anderen Bahnelementen), stellt die Zahlen einfach um. Bei Bausteinen zählt: Jeder Klemmbaustein zählt, auch Duplo von anderen Marken.
+                Hinweis: Die Set-Vorlagen sind die Kugelbahn-Sets von hubelino.de, Stückzahlen aus den Set-Inhaltsangaben des Herstellers. Die kurze, mittlere und lange Bahn entspricht dabei der 4er-, 8er- und 16er-Bahn. Erweiterungen mit Sonderteilen (Trichter, Katapult, Schwinge, Wippe, Weiche, Kugelpumpe) verbaut der Generator nicht. Wenn euer Set anders aussieht (z.B. das neuere pi-System mit anderen Bahnelementen), stellt die Zahlen einfach um. Bei Bausteinen zählt: Jeder Klemmbaustein zählt, auch Duplo von anderen Marken.
               </p>
             </div>
           </div>

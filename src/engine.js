@@ -56,17 +56,35 @@ const STYLES = {
   rasant: "Rasant",
 };
 const PRESETS = {
-  baukasten352: {
-    label: "Großes Set: Baukasten 352 Teile",
-    inv: { s2: 16, s4: 16, s8: 16, c2: 16, c4: 16, w6: 12, r2: 16, r4: 16, r8: 16, cr4: 8, wr6: 2, x2: 2, tunnel: 8, terminal: 8, bricks: 168, kugeln: 15 },
+  mini45: {
+    label: "Baukasten mini (45 Teile)",
+    desc: "45 Teile: 21 Bahnelemente, 21 Bausteine, 1 Grundplatte, 2 Kugeln",
+    inv: { s2: 2, s4: 2, s8: 0, c2: 6, c4: 2, w6: 0, x2: 0, r2: 3, r4: 2, r8: 0, cr4: 0, wr6: 0, tunnel: 2, terminal: 2, bricks: 21, kugeln: 2 },
   },
-  erweiterung156: {
-    label: "Erweiterungs-Set: 156 Bahnelemente",
-    inv: { s2: 12, s4: 14, s8: 14, c2: 12, c4: 16, w6: 12, r2: 10, r4: 12, r8: 20, cr4: 8, wr6: 2, x2: 2, tunnel: 8, terminal: 8, bricks: 0, kugeln: 6 },
+  basis123: {
+    label: "Baukasten basis (123 Teile)",
+    desc: "123 Teile: 50 Bahnelemente, 67 Bausteine, 2 Grundplatten, 4 Kugeln",
+    inv: { s2: 8, s4: 2, s8: 3, c2: 6, c4: 7, w6: 5, x2: 1, r2: 3, r4: 8, r8: 0, cr4: 0, wr6: 0, tunnel: 4, terminal: 3, bricks: 67, kugeln: 4 },
   },
-  kleinerset: {
-    label: "Kleines Set (Schätzung, bitte anpassen)",
-    inv: { s2: 8, s4: 8, s8: 4, c2: 8, c4: 4, w6: 4, r2: 8, r4: 4, r8: 2, cr4: 2, wr6: 0, x2: 0, tunnel: 4, terminal: 4, bricks: 60, kugeln: 6 },
+  maxi213: {
+    label: "Baukasten maxi (213 Teile)",
+    desc: "213 Teile: 90 Bahnelemente, 118 Bausteine, 1 Grundplatte, 4 Kugeln",
+    inv: { s2: 12, s4: 8, s8: 4, c2: 12, c4: 8, w6: 5, x2: 1, r2: 4, r4: 8, r8: 0, cr4: 8, wr6: 8, tunnel: 8, terminal: 4, bricks: 118, kugeln: 4 },
+  },
+  mega585: {
+    label: "Baukasten mega (585 Teile)",
+    desc: "585 Teile: 162 Bahnelemente, 377 Bausteine, 18 Sonderbauteile, 2 Grundplatten, 26 Kugeln",
+    inv: { s2: 19, s4: 14, s8: 12, c2: 26, c4: 13, w6: 6, x2: 1, r2: 17, r4: 14, r8: 0, cr4: 18, wr6: 2, tunnel: 16, terminal: 4, bricks: 377, kugeln: 26 },
+  },
+  bahnelemente55: {
+    label: "55-teiliges Bahnelemente Set",
+    desc: "55 Teile: 51 Bahnelemente, 4 Kugeln (ohne Bausteine und Grundplatte)",
+    inv: { s2: 8, s4: 2, s8: 4, c2: 6, c4: 8, w6: 5, x2: 1, r2: 2, r4: 8, r8: 0, cr4: 0, wr6: 0, tunnel: 4, terminal: 3, bricks: 0, kugeln: 4 },
+  },
+  bahnelemente128: {
+    label: "128-teiliges Bahnelemente Set",
+    desc: "128 Teile: 124 Bahnelemente, 4 Kugeln (ohne Bausteine und Grundplatte)",
+    inv: { s2: 12, s4: 8, s8: 8, c2: 16, c4: 12, w6: 8, x2: 2, r2: 10, r4: 12, r8: 0, cr4: 16, wr6: 8, tunnel: 8, terminal: 4, bricks: 0, kugeln: 4 },
   },
 };
 const PIECE_ROWS = [

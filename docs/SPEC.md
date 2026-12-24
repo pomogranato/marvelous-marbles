@@ -15,7 +15,7 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 | FR-1 | **Bauplan-Darstellung**: Die App zeigt einen fertigen Bauplan mit dargestellten Bausteinen, im Stil der offiziellen Hubelino-Anleitungen auf deren Webseite (Draufsicht, Teile farbig, Laufrichtung, Ebenen). | ✅ v0.1 |
 | FR-2 | **Zufallsgenerator**: Per Zufall (Seed) werden immer neue Bahnen, Ideen und Bauwerke erzeugt; die Anleitungen gehen nie aus. Jede Bahn ist über einen kurzen Code exakt reproduzierbar. | ✅ v0.1 |
 | FR-3 | **Größe einstellbar**: klein (Start Ebene 3, ca. 10–15 Teile), mittel (Ebene 5, ca. 15–25 Teile), groß (Ebene 7, ca. 20–35 Teile). | ✅ v0.1 |
-| FR-4 | **Set einstellbar**: Auswahl des besessenen Sets bzw. freie Bestandsangabe je Teiltyp; der Generator verbaut ausschließlich vorhandene Teile. Start-Set: großes Set (Baukasten, 352 Teile). | ✅ v0.1 |
+| FR-4 | **Set einstellbar**: Auswahl des besessenen Sets bzw. freie Bestandsangabe je Teiltyp; der Generator verbaut ausschließlich vorhandene Teile. Start-Set: Baukasten maxi (213 Teile). | ✅ v0.1 |
 | FR-5 | **Verrückte, spannende Bahnen**: Kurven, Kehren, Kurvenrutschen, Wenderutschen, Kreuzungen, Tunnel und Über-/Unterführungen; Spannungs- und Schwierigkeitsbewertung. | ✅ v0.1 |
 | FR-6 | **Nachbauen & verifizieren**: Schritt-für-Schritt-Anleitung zum Nachbauen, automatischer Kugel-Check, danach Bewertung durch die Familie („läuft super" / „muss umgebaut werden") mit Verlauf. | ✅ v0.1 |
 | FR-7 | **Stückliste**: gebrauchte vs. vorhandene Teile inkl. geschätzter Stütz-Bausteine, vor dem Bauen auslegen. | ✅ v0.1 |
@@ -66,10 +66,34 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 
 ### 3.4 Set-Vorlagen
 
-- **Großes Set (Baukasten, 352 Teile):** je 16× kurze/mittlere/lange Bahnen und Rutschen, 16× Kurven 2×2, 16× Große Kurven 4×4, 12× Kehren, 8× Kurvenrutschen, 2× Wenderutschen, 2× Kreuzungen, 8× Tunneldächer, 8× Start-/Zielstücke, 168 Bausteine, 15 Kugeln.
-- **Erweiterungs-Set (156 Bahnelemente):** siehe `PRESETS` in `src/engine.js`.
-- **Kleines Set (Schätzung):** anpassbar.
-- Stückzahlen stammen aus öffentlichen Set-Inhaltsangaben; Familie kann jede Zahl im Tab „Mein Bestand" korrigieren (inkl. Duplo-Zugabe).
+Die Vorlagen sind die klassischen Kugelbahn-Sets von [hubelino.de](https://hubelino.de/collections/kugelbahn) (Steckbaustein-System, nicht das pi-System). Die Stückzahlen je Teiltyp stammen aus den Lieferumfangs-Angaben zum jeweiligen Set; die Summe der Bahnelemente entspricht genau der Herstellerangabe.
+
+Größen-Zuordnung: Die Bahnelemente heißen bei Hubelino nach ihrer Länge. Kurze Bahn/Rutsche 2×2 = **4er**, mittlere 4×2 = **8er**, lange 8×2 = **16er**; die Kurve 2×2 ist die *4er Kurve*, die 4×4-Kurve die *4x4er Kurve*. Links- und Rechtsrutsche (Kurvenrutsche) sowie Wenderutsche links/rechts fasst die App je zu einem Typ zusammen, Tunnel und Terminals zählen als eigene Teile.
+
+| Element | App | mini 45 | basis 123 | maxi 213 | mega 585 | Bahnelemente 55 | Bahnelemente 128 |
+|---------|-----|--------:|----------:|---------:|---------:|----------------:|-----------------:|
+| 4er Bahn | `s2` | 2 | 8 | 12 | 19 | 8 | 12 |
+| 8er Bahn | `s4` | 2 | 2 | 8 | 14 | 2 | 8 |
+| 16er Bahn | `s8` | 0 | 3 | 4 | 12 | 4 | 8 |
+| 4er Kurve | `c2` | 6 | 6 | 12 | 26 | 6 | 16 |
+| 4x4er Kurve | `c4` | 2 | 7 | 8 | 13 | 8 | 12 |
+| Kehre 180° | `w6` | 0 | 5 | 5 | 6 | 5 | 8 |
+| Kreuzung | `x2` | 0 | 1 | 1 | 1 | 1 | 2 |
+| 4er Rutsche | `r2` | 3 | 3 | 4 | 17 | 2 | 10 |
+| 8er Rutsche | `r4` | 2 | 8 | 8 | 14 | 8 | 12 |
+| 4x4er Kurvenrutsche | `cr4` | 0 | 0 | 8 | 18 | 0 | 16 |
+| Wenderutsche 180° | `wr6` | 0 | 0 | 8 | 2 | 0 | 8 |
+| 6er Tunnel | `tunnel` | 2 | 4 | 8 | 16 | 4 | 8 |
+| Terminal | `terminal` | 2 | 3 | 4 | 4 | 3 | 4 |
+| **Bahnelemente** | | **21** | **50** | **90** | **162** | **51** | **124** |
+| Bausteine | `bricks` | 21 | 67 | 118 | 377 | 0 | 0 |
+| Kugeln | `kugeln` | 2 | 4 | 4 | 26 | 4 | 4 |
+| Teile im Set | | 45 | 123 | 213 | 585 | 55 | 128 |
+
+- **Start-Vorlage:** Baukasten maxi (213 Teile). Die frühere Schätzung „großes Set 352 Teile" ist nicht mehr enthalten; ein gespeicherter Bestand bleibt als „Eigener Bestand" erhalten.
+- **Grundplatten** (mini 1, basis 2, maxi 1, mega 2) und die **18 Sonderbauteile** des mega-Sets (Trichter, Katapult, Schwinge, Wippe, Weiche, Kugelpumpe, Reflektor, Rohr, Kugelführung) sind nicht modelliert und tauchen in der Teileliste nicht auf.
+- **Nicht enthalten** sind die Erweiterungs-Sets (Trichter, Schwinge, Katapult, Wippe, Weiche, Kugelpumpe, Rutsche, Hammerschlag, Kugelfalle) und die ältere KiGa-Reihe: Sie bestehen überwiegend aus Sonderteilen, die die Engine nicht verplant.
+- Die Familie kann jede Zahl im Tab „Mein Bestand" korrigieren (inkl. Duplo-Zugabe); damit wird die Vorlage automatisch zu „Eigener Bestand".
 
 ## 4. Algorithmus (Kurzfassung)
 
@@ -94,4 +118,4 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 - Stütztürme und Baustein-Bedarf sind Schätzungen (freies Bauen wie im Original).
 - Kugel-Check ist eine Heuristik, keine Physiksimulation (siehe Roadmap).
 - pi-System-Elemente fehlen (FR-9).
-- Set-Vorlagen beruhen auf Händlerangaben; bei Abweichung Zahlen im Bestands-Tab korrigieren.
+- Set-Vorlagen folgen den Set-Inhaltsangaben von hubelino.de, bleiben aber Näherungen: Die App zählt Kurvenrutsche und Wenderutsche ohne Links/Rechts und kennt keine Grundplatten und Sonderbauteile (siehe 3.4). Bei Abweichung Zahlen im Bestands-Tab korrigieren.
