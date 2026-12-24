@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { tp, D, COLORS, SIZES, STYLES, PRESETS, PIECE_ROWS, generateAny } from "./engine";
+import { MODELS, buildModelPlan } from "./models";
 import Scene3D from "./Scene3D";
 
 /* ---------- Darstellungs-Helfer ---------- */
@@ -184,6 +185,7 @@ export default function App() {
   const [upto3d, setUpto3d] = useState(null);
   const [history, setHistory] = useState(saved?.history || []);
   const [flash, setFlash] = useState("");
+  const [modelId, setModelId] = useState(saved?.modelId || null);
 
   const P = PERSP[persp] || PERSP.anleitung;
   const azNow = az == null ? P.az : az;
@@ -195,23 +197,31 @@ export default function App() {
     setEl(Math.max(5, Math.min(88, elNow + dEl)));
   };
   useEffect(() => {
-    saveState({ size, style, presetId, inv, seed, marbleOn, persp, zoom, history });
-  }, [size, style, presetId, inv, seed, marbleOn, persp, zoom, history]);
+    saveState({ size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId });
+  }, [size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(""), 3000);
     return () => clearTimeout(t);
   }, [flash]);
 
-  const plan = useMemo(() => {
+  const genPlan = useMemo(() => {
     try { return generateAny(size, style, inv, seed); }
     catch (e) { return { error: "Unerwarteter Fehler: " + e.message }; }
   }, [size, style, inv, seed]);
+  const modelPlans = useMemo(() => MODELS.map((m) => {
+    try { return { model: m, plan: buildModelPlan(m) }; }
+    catch (e) { return { model: m, plan: { error: "Unerwarteter Fehler: " + e.message } }; }
+  }), []);
+  const activeEntry = modelPlans.find((e) => e.model.id === modelId) || null;
+  const activeModel = activeEntry ? activeEntry.model : null;
+  const plan = activeEntry ? activeEntry.plan : genPlan;
+  const invView = activeModel && PRESETS[activeModel.set] ? PRESETS[activeModel.set].inv : inv;
   useEffect(() => { setUpto3d(null); }, [plan]);
 
   const applyPreset = (id) => { setPresetId(id); setInv({ ...PRESETS[id].inv }); };
   const verdict = (v) => {
-    if (!plan.ok) return;
+    if (!plan.ok || activeModel) return;
     setHistory([{ name: plan.name, seed, size, style, verdict: v, ts: Date.now() }, ...history].slice(0, 30));
     setFlash(v === "ok" ? "Toll! Die Bahn ist im Verlauf gespeichert, dieselbe könnt ihr jederzeit über den Code nachbauen." : "Notiert! Die Bahn ist im Verlauf gespeichert.");
   };
@@ -219,6 +229,7 @@ export default function App() {
   const usedOf = (k) => (plan.ok ? (plan.used[k] || 0) : 0);
   const tabs = [
     { id: "plan", label: "🗺️ Bauplan" },
+    { id: "models", label: "📖 Fertige Anleitungen" },
     { id: "steps", label: "🧱 Schritt für Schritt" },
     { id: "parts", label: "📋 Stückliste" },
     { id: "inv", label: "🧰 Mein Bestand" },
@@ -235,13 +246,14 @@ export default function App() {
             <h1 className="text-2xl font-extrabold tracking-tight">Marvelous Marbles</h1>
             <p className="text-sm text-slate-500">Zufällige Kugelbahn-Baupläne, die genau in euer Set passen. Nie wieder ohne Anleitung bauen!</p>
           </div>
-          <button onClick={() => { setSeed(newSeed()); setFlash(""); }}
+          <button onClick={() => { setSeed(newSeed()); setFlash(""); setModelId(null); }}
             className="rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-5 py-2.5 shadow transition">
             🎲 Neue Bahn
           </button>
         </header>
 
         {/* Steuerung */}
+        {!activeModel ? (
         <div className="bg-white rounded-2xl shadow p-4 flex flex-wrap gap-4 items-end">
           <div>
             <div className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">Größe</div>
@@ -281,6 +293,28 @@ export default function App() {
             </div>
           </div>
         </div>
+        ) : (
+        <div className="bg-white rounded-2xl shadow p-4 flex flex-wrap gap-3 items-center">
+          <div className="text-3xl">📖</div>
+          <div className="flex-1 min-w-[240px]">
+            <div className="font-extrabold">Fertige Anleitung: „{activeModel.name}“</div>
+            <div className="text-sm text-slate-500">{activeModel.desc}</div>
+            <div className="text-xs text-slate-400 mt-0.5">Passend für: {PRESETS[activeModel.set]?.label}</div>
+          </div>
+          <label className="flex items-center gap-1.5 text-sm text-slate-600 select-none cursor-pointer">
+            <input type="checkbox" checked={marbleOn} onChange={(e) => setMarbleOn(e.target.checked)} />
+            🟡 Kugel
+          </label>
+          <button onClick={() => setTab("models")}
+            className="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 text-sm">
+            📖 Übersicht
+          </button>
+          <button onClick={() => setModelId(null)}
+            className="rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 text-sm">
+            ✖ Schließen
+          </button>
+        </div>
+        )}
 
         {flash ? <div className="rounded-xl bg-emerald-100 text-emerald-800 text-sm font-semibold px-4 py-2.5">{flash}</div> : null}
 
@@ -297,11 +331,17 @@ export default function App() {
         {plan.error ? (
           <div className="bg-white rounded-2xl shadow p-6">
             <div className="text-3xl mb-2">🤔</div>
-            <h2 className="font-bold text-lg mb-1">Hier ist der Generator nicht losgefahren</h2>
+            <h2 className="font-bold text-lg mb-1">{activeModel ? "Diese fertige Anleitung ist leider fehlerhaft" : "Hier ist der Generator nicht losgefahren"}</h2>
             <p className="text-sm text-slate-600 mb-4">{plan.error}</p>
             <div className="flex gap-2">
-              <button onClick={() => setSeed(newSeed())} className="rounded-full bg-amber-400 hover:bg-amber-300 font-bold px-4 py-2 text-sm">🎲 Neue Bahn</button>
-              <button onClick={() => setTab("inv")} className="rounded-full bg-slate-800 text-white font-bold px-4 py-2 text-sm">Bestand prüfen</button>
+              {activeModel ? (
+                <button onClick={() => { setModelId(null); setTab("models"); }} className="rounded-full bg-slate-800 text-white font-bold px-4 py-2 text-sm">📖 Zur Übersicht</button>
+              ) : (
+                <>
+                  <button onClick={() => setSeed(newSeed())} className="rounded-full bg-amber-400 hover:bg-amber-300 font-bold px-4 py-2 text-sm">🎲 Neue Bahn</button>
+                  <button onClick={() => setTab("inv")} className="rounded-full bg-slate-800 text-white font-bold px-4 py-2 text-sm">Bestand prüfen</button>
+                </>
+              )}
             </div>
           </div>
         ) : null}
@@ -314,7 +354,11 @@ export default function App() {
                 <h2 className="text-xl font-extrabold">„{plan.name}“</h2>
                 <Chip tone="bg-emerald-100 text-emerald-700"><Stars v={plan.stats.fun} /> Spannung</Chip>
                 <Chip tone="bg-sky-100 text-sky-700">Schwierigkeit: <Stars v={plan.stats.diff} /></Chip>
-                <Chip>Code: <span className="font-mono">{seed}</span></Chip>
+                {activeModel ? (
+                  <Chip tone="bg-sky-100 text-sky-700">Set: {PRESETS[activeModel.set]?.label}</Chip>
+                ) : (
+                  <Chip>Code: <span className="font-mono">{seed}</span></Chip>
+                )}
               </div>
               <div className="flex flex-wrap gap-2 mb-4 text-xs">
                 <Chip tone="bg-amber-100 text-amber-800">{plan.pieces.length} Bauteile</Chip>
@@ -390,7 +434,7 @@ export default function App() {
               <h3 className="font-bold mb-3">🔍 Kugel-Check</h3>
               <ul className="space-y-2 text-sm">
                 <li className="flex gap-2"><span>✅</span><span>Die Bahn führt stetig abwärts, von Ebene {plan.startLevel} bis Ebene 0. Die Kugel muss nie bergauf.</span></li>
-                <li className="flex gap-2"><span>✅</span><span>Alle {plan.stats.trackUsed} Bahnelemente + Start und Ziel stammen aus eurem Bestand, nichts fehlt.</span></li>
+                <li className="flex gap-2"><span>✅</span><span>Alle {plan.stats.trackUsed} Bahnelemente + Start und Ziel {activeModel ? "passen komplett in euer Set (" + (PRESETS[activeModel.set]?.label || "") + ")" : "stammen aus eurem Bestand, nichts fehlt"}.</span></li>
                 <li className="flex gap-2"><span>✅</span><span>Keine Kollisionen: Alle Teile passen sauber nebeneinander bzw. mit mindestens einer Baustein-Höhe Abstand übereinander.</span></li>
                 {plan.stats.crossings > 0 ? (
                   <li className="flex gap-2"><span>🤩</span><span>Spannend: Die Kugel fährt {plan.stats.crossings === 1 ? "einmal" : plan.stats.crossings + "mal"} unter einer anderen Bahnebene hindurch oder darüber hinweg!</span></li>
@@ -400,23 +444,73 @@ export default function App() {
                 ) : (
                   <li className="flex gap-2"><span>✅</span><span>Die flachen Zwischenstrecken sind kurz genug, damit die Kugel gut in Schwung bleibt.</span></li>
                 )}
-                {inv.bricks > 0 && plan.bricks > inv.bricks ? (
-                  <li className="flex gap-2"><span>⚠️</span><span>Für die Stütztürme braucht ihr ca. {plan.bricks} Bausteine, im Set sind {inv.bricks}. Ergänzt einfach mit euren übrigen Duplo-Steinen.</span></li>
-                ) : inv.bricks === 0 ? (
+                {invView.bricks > 0 && plan.bricks > invView.bricks ? (
+                  <li className="flex gap-2"><span>⚠️</span><span>Für die Stütztürme braucht ihr ca. {plan.bricks} Bausteine, im Set sind {invView.bricks}. Ergänzt einfach mit euren übrigen Duplo-Steinen.</span></li>
+                ) : invView.bricks === 0 ? (
                   <li className="flex gap-2"><span>ℹ️</span><span>Für die {plan.towers.length} Stütztürme braucht ihr ca. {plan.bricks} Bausteine: Nutzt dafür eure vorhandenen Klemmbausteine (Duplo).</span></li>
                 ) : (
-                  <li className="flex gap-2"><span>✅</span><span>Stütztürme: ca. {plan.bricks} von {inv.bricks} Bausteinen werden gebraucht.</span></li>
+                  <li className="flex gap-2"><span>✅</span><span>Stütztürme: ca. {plan.bricks} von {invView.bricks} Bausteinen werden gebraucht.</span></li>
                 )}
               </ul>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold mr-1">Habt ihr sie gebaut? Wie war sie?</span>
-                <button onClick={() => verdict("ok")} className="rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold px-4 py-2">🏆 Läuft super!</button>
-                <button onClick={() => verdict("fix")} className="rounded-full bg-orange-500 hover:bg-orange-400 text-white text-sm font-bold px-4 py-2">🔧 Muss umgebaut werden</button>
-              </div>
+              {!activeModel ? (
+                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold mr-1">Habt ihr sie gebaut? Wie war sie?</span>
+                  <button onClick={() => verdict("ok")} className="rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold px-4 py-2">🏆 Läuft super!</button>
+                  <button onClick={() => verdict("fix")} className="rounded-full bg-orange-500 hover:bg-orange-400 text-white text-sm font-bold px-4 py-2">🔧 Muss umgebaut werden</button>
+                </div>
+              ) : null}
             </div>
 
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
               <b>Tipp zum Bauen:</b> Legt zuerst die Grundplatte(n) oder baut frei auf dem Tisch. Die braunen Punkte im Plan zeigen, wo Stütztürme stehen (Zahl = Höhe in Bausteinen). Rutscht eine Bahn unter einer anderen hindurch, steht der Turm etwas versetzt daneben. Und: Der Plan ist ein Vorschlag, wenn etwas nicht sofort klappt, darf die Bahn ruhig leicht abweichen, Hauptsache, die Kugel rollt!
+            </div>
+          </div>
+        ) : null}
+
+        {/* ---------- Tab: Fertige Anleitungen ---------- */}
+        {tab === "models" ? (
+          <div className="space-y-5">
+            <div className="bg-white rounded-2xl shadow p-5">
+              <h3 className="font-bold mb-1">📖 Fertige Bauanleitungen</h3>
+              <p className="text-sm text-slate-600 mb-2">
+                Feste Modelle zum Nachbauen – ganz ohne Würfeln. Wählt eine Anleitung aus, seht euch das fertige Bauwerk in 2D und 3D an und baut es Schritt für Schritt nach.
+              </p>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Die <b>offiziellen Original-Anleitungen von Hubelino</b> (PDFs zu allen Sets) findet ihr auf{" "}
+                <a href="https://www.hubelino.de/anleitungen/" target="_blank" rel="noreferrer" className="text-sky-700 underline">hubelino.de/anleitungen</a>.
+                Sie sind urheberrechtlich geschützt und werden deshalb hier verlinkt statt kopiert.
+                Die Modelle unten sind eigene Entwürfe im Hubelino-Stil mit denselben Teile-Farben wie im Generator.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {modelPlans.map(({ model, plan: mp }) => (
+                <div key={model.id} className="bg-white rounded-2xl shadow p-4 flex flex-col">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="font-bold">{model.name}</span>
+                    {mp.ok ? <Stars v={mp.stats.diff} label="Schwierigkeit" /> : null}
+                    {activeModel && activeModel.id === model.id ? <Chip tone="bg-emerald-100 text-emerald-700">geöffnet</Chip> : null}
+                  </div>
+                  <p className="text-xs text-slate-500 mb-2">{model.desc}</p>
+                  {mp.ok ? (
+                    <>
+                      <PlanSvg plan={mp} mini />
+                      <div className="flex flex-wrap gap-1.5 my-2 text-[11px]">
+                        <Chip tone="bg-amber-100 text-amber-800">{mp.pieces.length} Bauteile</Chip>
+                        <Chip tone="bg-amber-100 text-amber-800">Start: Ebene {mp.startLevel}</Chip>
+                        {mp.stats.crossings > 0 ? <Chip tone="bg-purple-100 text-purple-700">{mp.stats.crossings}× Über-/Unterführung</Chip> : null}
+                        {mp.tun > 0 ? <Chip tone="bg-blue-100 text-blue-700">{mp.tun} Tunnel</Chip> : null}
+                      </div>
+                      <div className="text-xs text-slate-400 mb-2">Passt in: {PRESETS[model.set]?.label}</div>
+                      <button onClick={() => { setModelId(model.id); setTab("plan"); }}
+                        className="mt-auto rounded-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-2">
+                        ▶ Anleitung ansehen
+                      </button>
+                    </>
+                  ) : (
+                    <p className="text-sm text-red-500">⚠️ {mp.error}</p>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         ) : null}
@@ -481,13 +575,14 @@ export default function App() {
         {tab === "parts" && plan.ok ? (
           <div className="bg-white rounded-2xl shadow p-5">
             <h3 className="font-bold mb-3">Stückliste für die „{plan.name}“</h3>
+            {activeModel ? <p className="text-xs text-slate-500 mb-2">Das Modell passt komplett in: <b>{PRESETS[activeModel.set]?.label}</b></p> : null}
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-slate-400 uppercase tracking-wide border-b border-slate-100">
                   <th className="py-2">Teil</th>
                   <th className="py-2">Größe</th>
                   <th className="py-2 text-center">gebraucht</th>
-                  <th className="py-2 text-center">im Bestand</th>
+                  <th className="py-2 text-center">{activeModel ? "im Set" : "im Bestand"}</th>
                   <th className="py-2"></th>
                 </tr>
               </thead>
@@ -496,7 +591,7 @@ export default function App() {
                   const isBricks = row.inv === "bricks";
                   const isKugeln = row.inv === "kugeln";
                   const used = isBricks ? plan.bricks : isKugeln ? 1 : row.inv === "tunnel" ? plan.tun : usedOf(row.inv);
-                  const have = inv[row.inv] || 0;
+                  const have = invView[row.inv] || 0;
                   const show = used > 0 || !isBricks && !isKugeln;
                   if (!show) return null;
                   const okHave = isBricks ? (have === 0 || have >= used) : have >= used;
@@ -587,7 +682,7 @@ export default function App() {
                       <div className="text-xs text-slate-400">{SIZES[h.size]?.label || h.size} · Code <span className="font-mono">{h.seed}</span> · {new Date(h.ts).toLocaleDateString("de-DE")}</div>
                     </div>
                     <button
-                      onClick={() => { setSize(h.size); setStyle(h.style || "gemischt"); setSeed(h.seed); setTab("plan"); }}
+                      onClick={() => { setSize(h.size); setStyle(h.style || "gemischt"); setSeed(h.seed); setModelId(null); setTab("plan"); }}
                       className="rounded-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2">
                       Nochmal bauen
                     </button>

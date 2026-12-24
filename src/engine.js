@@ -228,13 +228,17 @@ function attempt(rng, P, style, inv, startLevel, target) {
   }
 }
 
-function finalize(r, inv, rng) {
+function finalize(r, inv, rng, fixedTunnels) {
   const pieces = r.pieces, used = r.used, occ = r.occ, maxFlat = r.maxFlat, startLevel = r.startLevel;
-  const tunCand = pieces.map((p, i) => i).filter((i) => pieces[i].def.tun);
-  shuffle(tunCand, rng);
-  const tunCap = Math.min(inv.tunnel || 0, 1 + Math.floor(pieces.length / 10));
   let tun = 0;
-  for (const i of tunCand) { if (tun >= tunCap) break; pieces[i].tunnel = true; tun++; }
+  if (fixedTunnels) {
+    for (const i of fixedTunnels) if (pieces[i] && pieces[i].def.tun) { pieces[i].tunnel = true; tun++; }
+  } else {
+    const tunCand = pieces.map((p, i) => i).filter((i) => pieces[i].def.tun);
+    shuffle(tunCand, rng);
+    const tunCap = Math.min(inv.tunnel || 0, 1 + Math.floor(pieces.length / 10));
+    for (const i of tunCand) { if (tun >= tunCap) break; pieces[i].tunnel = true; tun++; }
+  }
   const towers = []; let last = null;
   for (const p of pieces) {
     if (p.k === "end") continue;
