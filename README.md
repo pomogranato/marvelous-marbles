@@ -22,7 +22,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 ## Features (Stand v0.1)
 
 - 🎲 **Zufallsgenerator** mit Namen, Spannungs- und Schwierigkeitswert pro Bahn
-- 🗺️ **Bauplan-Ansicht**: Echte 3D-Ansicht mit Three.js – Bahnelemente mit profilgetreuem Laufkanal, Noppen, Baustein-Stütztürmen, Tunneldächern, Gefälle und rollender Kugel, frei dreh- und zoombar, inklusive Baufortschritt-Regler – plus klassische Draufsicht mit farbigen Bahnelementen, Laufrichtungs-Pfeilen, Ebenen-Nummern, Stütztürmen und Tunneln
+- 🗺️ **Bauplan-Ansicht**: Echte 3D-Ansicht mit Three.js – Bahnelemente mit profilgetreuem Laufkanal, Noppen, Baustein-Stütztürmen, Tunneldächern, Gefälle und rollender Kugel, mit vier Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht), Drehung und Zoom per Buttons (kein Drag/Scroll) und Baufortschritt-Regler – plus klassische Draufsicht mit farbigen Bahnelementen, Laufrichtungs-Pfeilen, Ebenen-Nummern, Stütztürmen und Tunneln
 - 🧱 **Schritt-für-Schritt-Anleitung**: Phase Stütztürme, dann jedes Teil einzeln mit Position (Spalte/Reihe), Ausrichtung, Ebene und Mini-Karte mit Hervorhebung
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
