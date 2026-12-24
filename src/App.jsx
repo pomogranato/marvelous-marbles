@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { tp, D, COLORS, SIZES, STYLES, PRESETS, PIECE_ROWS, generateAny } from "./engine";
-import Iso3D from "./Iso3D";
+import Scene3D from "./Scene3D";
 
 /* ---------- Darstellungs-Helfer ---------- */
 const colName = (x) => { let s = "", n = x + 1; while (n > 0) { n--; s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26); } return s; };
@@ -173,6 +173,7 @@ export default function App() {
   const [marbleOn, setMarbleOn] = useState(saved?.marbleOn !== false);
   const [view, setView] = useState(saved?.view || "3d");
   const [rot, setRot] = useState(saved?.rot || 0);
+  const [upto3d, setUpto3d] = useState(null);
   const [history, setHistory] = useState(saved?.history || []);
   const [flash, setFlash] = useState("");
 
@@ -189,6 +190,7 @@ export default function App() {
     try { return generateAny(size, style, inv, seed); }
     catch (e) { return { error: "Unerwarteter Fehler: " + e.message }; }
   }, [size, style, inv, seed]);
+  useEffect(() => { setUpto3d(null); }, [plan]);
 
   const applyPreset = (id) => { setPresetId(id); setInv({ ...PRESETS[id].inv }); };
   const verdict = (v) => {
@@ -326,12 +328,28 @@ export default function App() {
                   </div>
                 ) : null}
                 <span className="text-xs text-slate-400">
-                  {view === "3d" ? "Isometrische Ansicht wie in der Bauanleitung – mit den Pfeilen um die Bahn drehen." : "Draufsicht mit Raster für genaue Positionen."}
+                  {view === "3d" ? "Echte 3D-Ansicht (Three.js): frei drehen, zoomen, mit dem Regler den Baufortschritt zeigen." : "Draufsicht mit Raster für genaue Positionen."}
                 </span>
               </div>
-              {view === "3d"
-                ? <Iso3D plan={plan} rot={rot} marble={marbleOn} showTowers />
-                : <PlanSvg plan={plan} marble={marbleOn} showTowers />}
+              {view === "3d" ? (
+                <div>
+                  <Scene3D plan={plan} rot={rot} marble={marbleOn} showTowers upto={upto3d} />
+                  <div className="mt-3 flex items-center gap-3">
+                    <span className="text-xs font-semibold text-slate-600 shrink-0">🏗️ Baustand:</span>
+                    <input
+                      type="range" min={0} max={plan.pieces.length}
+                      value={upto3d == null ? plan.pieces.length : upto3d}
+                      onChange={(e) => setUpto3d(+e.target.value)}
+                      className="w-full max-w-md accent-slate-800" />
+                    <span className="text-xs text-slate-500 shrink-0">
+                      Schritt {upto3d == null ? plan.pieces.length : upto3d} von {plan.pieces.length}
+                      {upto3d != null && upto3d < plan.pieces.length ? " – Rest als Schatten" : ""}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <PlanSvg plan={plan} marble={marbleOn} showTowers />
+              )}
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#FFC107] align-middle" /> Bahnen</span>
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#EF5350] align-middle" /> Kurven</span>
