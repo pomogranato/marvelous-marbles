@@ -23,7 +23,7 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 | FR-9 | **pi-System-Unterstützung**: Elementtypen des neueren Hubelino-pi-Systems. | 🔜 Roadmap |
 | FR-10 | **Bahn-Editor**: eigene Bahnen zeichnen und prüfen lassen. | 🔜 Roadmap |
 | FR-11 | **PDF-Export** der Anleitung zum Ausdrucken. | 🔜 Roadmap |
-| FR-12 | **3D-Vorschau** der Bahn: Echte Three.js-Szene mit profilgetreuem Laufkanal (U-Profil mit Seitenwänden), Noppen auf Fahrbahn und Stütztürmen, Tunneldächern als Bogen, Trichter/Becher an Start/Ziel, Schattenwurf, freier Kamerafahrt (Orbit) und Baufortschritt-Regler (Baustände). | ✅ v0.2 |
+| FR-12 | **3D-Vorschau** der Bahn: Echte Three.js-Szene mit profilgetreuem Laufkanal (U-Profil mit Seitenwänden), Noppen auf Fahrbahn und Stütztürmen, Tunneldächern als Bogen, Trichter/Becher an Start/Ziel, Schattenwurf, voreingestellten Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht – die Draufsicht ist nur eine Perspektive derselben Szene), Drehung/Zoom per Buttons (kein Drag/Touch/Scroll) und Baufortschritt-Regler (Baustände). | ✅ v0.2 |
 | FR-13 | **Fertige Bauanleitungen**: Feste, handentworfene Modelle ohne Zufall als eigener Tab „Fertige Anleitungen“ – mit Mini-Vorschau, derselben 2D-/3D-Ansicht, Schritt-für-Schritt-Anleitung, Stückliste und Höhenprofil wie generierte Bahnen. Offizielle Hubelino-Originalanleitungen werden wegen Urheberrechts verlinkt (hubelino.de/anleitungen), nicht kopiert. | ✅ v0.3 |
 
 ## 2. Nichtfunktionale Anforderungen

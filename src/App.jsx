@@ -7,6 +7,12 @@ import Scene3D from "./Scene3D";
 const colName = (x) => { let s = "", n = x + 1; while (n > 0) { n--; s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26); } return s; };
 const ref = (c) => "Spalte " + colName(c[0]) + ", Reihe " + (c[1] + 1);
 const DIRWORD = ["nach Osten →", "nach Süden ↓", "nach Westen ←", "nach Norden ↑"];
+const PERSP = {
+  anleitung: { label: "🏗️ Anleitung", az: 0.61, el: 28, hint: "Schräge Ansicht wie in der Bauanleitung" },
+  draufsicht: { label: "🗺️ Draufsicht", az: 0, el: 88, hint: "Von oben, wie ein Bauplan" },
+  vogel: { label: "🦅 Vogelperspektive", az: 2.2, el: 55, hint: "Steil von oben schräg" },
+  seite: { label: "👀 Seitansicht", az: Math.PI / 2, el: 8, hint: "Fast auf Augenhöhe" },
+};
 
 function smoothPath(pts) {
   if (!pts || pts.length < 2) return "";
@@ -172,16 +178,27 @@ export default function App() {
   const [seed, setSeed] = useState(saved?.seed || newSeed());
   const [tab, setTab] = useState("plan");
   const [marbleOn, setMarbleOn] = useState(saved?.marbleOn !== false);
-  const [view, setView] = useState(saved?.view || "3d");
-  const [rot, setRot] = useState(saved?.rot || 0);
+  const [persp, setPersp] = useState(saved?.persp || (saved?.view === "2d" ? "draufsicht" : "anleitung"));
+  const [az, setAz] = useState(null);
+  const [el, setEl] = useState(null);
+  const [zoom, setZoom] = useState(1);
   const [upto3d, setUpto3d] = useState(null);
   const [history, setHistory] = useState(saved?.history || []);
   const [flash, setFlash] = useState("");
   const [modelId, setModelId] = useState(saved?.modelId || null);
 
+  const P = PERSP[persp] || PERSP.anleitung;
+  const azNow = az == null ? P.az : az;
+  const elNow = el == null ? P.el : el;
+  const setPreset = (key) => { setPersp(key); setAz(null); setEl(null); };
+  const nudge = (dAz, dEl) => {
+    setPersp(null);
+    setAz((((azNow + dAz) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI));
+    setEl(Math.max(5, Math.min(88, elNow + dEl)));
+  };
   useEffect(() => {
-    saveState({ size, style, presetId, inv, seed, marbleOn, view, rot, history, modelId });
-  }, [size, style, presetId, inv, seed, marbleOn, view, rot, history, modelId]);
+    saveState({ size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId });
+  }, [size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(""), 3000);
@@ -347,32 +364,35 @@ export default function App() {
                 <Chip tone="bg-orange-100 text-orange-800">{plan.towers.length} Stütztürme (ca. {plan.bricks} Bausteine)</Chip>
               </div>
               <div className="flex flex-wrap items-center gap-2 mb-4">
-                <div className="flex rounded-xl overflow-hidden border border-slate-200">
-                  <button onClick={() => setView("3d")}
-                    className={"px-3.5 py-2 text-sm font-semibold " + (view === "3d" ? "bg-slate-800 text-white" : "bg-white text-slate-600 hover:bg-slate-50")}>
-                    🏗️ 3D-Ansicht
-                  </button>
-                  <button onClick={() => setView("2d")}
-                    className={"px-3.5 py-2 text-sm font-semibold " + (view === "2d" ? "bg-slate-800 text-white" : "bg-white text-slate-600 hover:bg-slate-50")}>
-                    🗺️ Draufsicht
-                  </button>
+                <div className="flex flex-wrap rounded-xl overflow-hidden border border-slate-200">
+                  {Object.entries(PERSP).map(([key, p]) => (
+                    <button key={key} onClick={() => setPreset(key)} title={p.hint}
+                      className={"px-3.5 py-2 text-sm font-semibold border-l border-slate-200 first:border-l-0 " + (persp === key ? "bg-slate-800 text-white" : "bg-white text-slate-600 hover:bg-slate-50")}>
+                      {p.label}
+                    </button>
+                  ))}
                 </div>
-                {view === "3d" ? (
-                  <div className="flex rounded-xl overflow-hidden border border-slate-200">
-                    <button onClick={() => setRot((rot + 3) % 4)} title="Nach links drehen"
-                      className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50">⟲</button>
-                    <button onClick={() => setRot((rot + 1) % 4)} title="Nach rechts drehen"
-                      className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">⟳</button>
-                  </div>
-                ) : null}
+                <div className="flex rounded-xl overflow-hidden border border-slate-200" title="Ansicht drehen">
+                  <button onClick={() => nudge(-Math.PI / 12, 0)} title="Nach links drehen"
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50">⟲</button>
+                  <button onClick={() => nudge(Math.PI / 12, 0)} title="Nach rechts drehen"
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">⟳</button>
+                  <button onClick={() => nudge(0, 10)} title="Höher / von oben"
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">⬆︎</button>
+                  <button onClick={() => nudge(0, -10)} title="Tiefer / auf Augenhöhe"
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">⬇︎</button>
+                  <button onClick={() => setZoom((z) => Math.max(0.4, z * 0.85))} title="Näher ran"
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">➕</button>
+                  <button onClick={() => setZoom((z) => Math.min(3, z * 1.18))} title="Weiter weg"
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">➖</button>
+                </div>
                 <span className="text-xs text-slate-400">
-                  {view === "3d" ? "Echte 3D-Ansicht (Three.js): frei drehen, zoomen, mit dem Regler den Baufortschritt zeigen." : "Draufsicht mit Raster für genaue Positionen."}
+                  Echte 3D-Ansicht (Three.js): Perspektive wählen oder mit den Pfeilen drehen – die Draufsicht ist eine Perspektive davon.
                 </span>
               </div>
-              {view === "3d" ? (
-                <div>
-                  <Scene3D plan={plan} rot={rot} marble={marbleOn} showTowers upto={upto3d} />
-                  <div className="mt-3 flex items-center gap-3">
+              <div>
+                <Scene3D plan={plan} az={azNow} el={elNow} zoom={zoom} marble={marbleOn} showTowers upto={upto3d} />
+                <div className="mt-3 flex items-center gap-3">
                     <span className="text-xs font-semibold text-slate-600 shrink-0">🏗️ Baustand:</span>
                     <input
                       type="range" min={0} max={plan.pieces.length}
@@ -384,10 +404,7 @@ export default function App() {
                       {upto3d != null && upto3d < plan.pieces.length ? " – Rest als Schatten" : ""}
                     </span>
                   </div>
-                </div>
-              ) : (
-                <PlanSvg plan={plan} marble={marbleOn} showTowers />
-              )}
+              </div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#FFC107] align-middle" /> Bahnen</span>
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#EF5350] align-middle" /> Kurven</span>
@@ -397,7 +414,7 @@ export default function App() {
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#5C6BC0] align-middle" /> Wenderutschen</span>
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#7E57C2] align-middle" /> Kreuzung</span>
                 <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#8D6E63] align-middle" /> Stützturm (Zahl = Höhe)</span>
-                <span>Weiße Zahl = Ebene, Pfeil = Laufrichtung</span>
+                <span>Die rollende Kugel zeigt die Laufrichtung – Reihenfolge und Positionen stehen in der Schritt-für-Schritt-Anleitung.</span>
               </div>
             </div>
 
