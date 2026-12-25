@@ -36,12 +36,15 @@ const D = {
 const TRACK = ["s2", "s4", "s8", "c2r", "c2l", "c4r", "c4l", "w6", "x2", "r2", "r4", "r8", "cr4r", "cr4l", "wr6"];
 const kindOf = (d) => (d.drop ? "slide" : d.exit && d.exit[2] ? "turn" : "straight");
 
+/* Farbpalette im Stil der originalen Hubelino-Kugelbahn:
+   Bahnelemente in den vier klassischen Farben Gelb/Rot/Blau/Gruen,
+   Grundplatte gruen, Bausteine weiss. */
 const COLORS = {
-  s2: "#FFC107", s4: "#FFC107", s8: "#FFC107",
-  c2r: "#EF5350", c2l: "#EF5350", c4r: "#EF5350", c4l: "#EF5350",
-  w6: "#42A5F5", x2: "#7E57C2",
-  r2: "#66BB6A", r4: "#66BB6A", r8: "#66BB6A",
-  cr4r: "#26A69A", cr4l: "#26A69A", wr6: "#5C6BC0",
+  s2: "#F5C400", s4: "#F5C400", s8: "#F5C400",
+  c2r: "#E30613", c2l: "#E30613", c4r: "#E30613", c4l: "#E30613",
+  w6: "#0061A8", x2: "#F5C400",
+  r2: "#008D36", r4: "#008D36", r8: "#008D36",
+  cr4r: "#0061A8", cr4l: "#0061A8", wr6: "#008D36",
   start: "#90A4AE", end: "#90A4AE",
 };
 
@@ -88,21 +91,21 @@ const PRESETS = {
   },
 };
 const PIECE_ROWS = [
-  { inv: "s2", name: "Kurze Bahn", size: "2×2", color: "#FFC107" },
-  { inv: "s4", name: "Mittlere Bahn", size: "4×2", color: "#FFC107" },
-  { inv: "s8", name: "Lange Bahn", size: "8×2", color: "#FFC107" },
-  { inv: "c2", name: "Kurve", size: "2×2", color: "#EF5350" },
-  { inv: "c4", name: "Große Kurve", size: "4×4", color: "#EF5350" },
-  { inv: "w6", name: "Kehre (180°)", size: "6×6", color: "#42A5F5" },
-  { inv: "x2", name: "Kreuzung", size: "2×2", color: "#7E57C2" },
-  { inv: "r2", name: "Kurze Rutsche", size: "2×2", color: "#66BB6A" },
-  { inv: "r4", name: "Mittlere Rutsche", size: "4×2", color: "#66BB6A" },
-  { inv: "r8", name: "Lange Rutsche", size: "8×2", color: "#66BB6A" },
-  { inv: "cr4", name: "Kurvenrutsche", size: "4×4", color: "#26A69A" },
-  { inv: "wr6", name: "Wenderutsche (180°)", size: "6×6", color: "#5C6BC0" },
+  { inv: "s2", name: "Kurze Bahn", size: "2×2", color: "#F5C400" },
+  { inv: "s4", name: "Mittlere Bahn", size: "4×2", color: "#F5C400" },
+  { inv: "s8", name: "Lange Bahn", size: "8×2", color: "#F5C400" },
+  { inv: "c2", name: "Kurve", size: "2×2", color: "#E30613" },
+  { inv: "c4", name: "Große Kurve", size: "4×4", color: "#E30613" },
+  { inv: "w6", name: "Kehre (180°)", size: "6×6", color: "#0061A8" },
+  { inv: "x2", name: "Kreuzung", size: "2×2", color: "#F5C400" },
+  { inv: "r2", name: "Kurze Rutsche", size: "2×2", color: "#008D36" },
+  { inv: "r4", name: "Mittlere Rutsche", size: "4×2", color: "#008D36" },
+  { inv: "r8", name: "Lange Rutsche", size: "8×2", color: "#008D36" },
+  { inv: "cr4", name: "Kurvenrutsche", size: "4×4", color: "#0061A8" },
+  { inv: "wr6", name: "Wenderutsche (180°)", size: "6×6", color: "#008D36" },
   { inv: "tunnel", name: "Tunneldach", size: "3×2", color: "#607D8B" },
   { inv: "terminal", name: "Start-/Zielstück", size: "2×2", color: "#90A4AE" },
-  { inv: "bricks", name: "Bausteine (für Stütztürme)", size: "-", color: "#8D6E63" },
+  { inv: "bricks", name: "Bausteine (für Stütztürme)", size: "-", color: "#F4F4F0" },
   { inv: "kugeln", name: "Kugeln", size: "-", color: "#CFD8DC" },
 ];
 

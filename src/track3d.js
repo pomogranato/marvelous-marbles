@@ -249,7 +249,7 @@ function buildTower(t, mat) {
 /* Grundplatte mit Noppengitter (frei von bebauten Zellen) */
 function buildPlate(plan) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: "#DCE8DC", roughness: 0.85 });
+  const mat = new THREE.MeshStandardMaterial({ color: "#008D36", roughness: 0.85 });
   const m = 0.6;
   const [x0, y0, w, h] = plan.bbox;
   const pw = w + 2 * m, ph = h + 2 * m;
@@ -300,7 +300,7 @@ export function buildTrack(plan, opts) {
   root.add(buildPlate(plan));
 
   if (o.showTowers !== false) {
-    const towerMat = new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.7 });
+    const towerMat = new THREE.MeshStandardMaterial({ color: "#F4F4F0", roughness: 0.7 });
     for (const t of plan.towers) root.add(buildTower(t, towerMat));
   }
 
