@@ -14,7 +14,7 @@ import { buildTrack, marbleTrack, MARBLE_R, LH } from "./track3d";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export default function Scene3D({ plan, az = 0, el = 28, zoom = 1, marble = true, showTowers = true, upto }) {
+export default function Scene3D({ plan, az = 0, el = 28, zoom = 1, marble = true, showTowers = true, upto, hl, mini = false }) {
   const host = useRef(null);
   const state = useRef({}).current;
 
@@ -159,16 +159,23 @@ export default function Scene3D({ plan, az = 0, el = 28, zoom = 1, marble = true
     state.camera.lookAt(c);
   }, [az, el, zoom, plan, state]);
 
-  /* ---------- Baufortschritt ---------- */
+  /* ---------- Baufortschritt & Hervorhebung ---------- */
   useEffect(() => {
     const total = upto == null ? Infinity : upto;
     if (state.pieceGroups) {
       for (const g of state.pieceGroups) {
         const built = g.userData.index <= total;
         const m = g.userData.mat;
-        m.transparent = !built;
-        m.opacity = built ? 1 : 0.1;
+        m.transparent = !built || hl != null;
+        m.opacity = !built ? 0.1 : (hl != null && g.userData.index !== hl ? 0.35 : 1);
         m.depthWrite = built;
+        if (hl != null && g.userData.index === hl) {
+          m.emissive = new THREE.Color("#FF9800");
+          m.emissiveIntensity = 0.45;
+        } else {
+          m.emissive = new THREE.Color("#000000");
+          m.emissiveIntensity = 0;
+        }
         m.needsUpdate = true;
       }
     }
@@ -178,7 +185,7 @@ export default function Scene3D({ plan, az = 0, el = 28, zoom = 1, marble = true
         : builtDist(clamp(total, 0, plan.pieces.length - 1));
       state.dist = 0;
     }
-  }, [upto, plan, state]);
+  }, [upto, hl, plan, state]);
 
   /* ---------- Kugel an/aus ---------- */
   useEffect(() => {
@@ -189,7 +196,7 @@ export default function Scene3D({ plan, az = 0, el = 28, zoom = 1, marble = true
 
   return (
     <div ref={host} className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-[#F2F7FA]"
-      style={{ height: "min(72vh, 620px)", minHeight: 320 }} />
+      style={mini ? { height: 170 } : { height: "min(72vh, 620px)", minHeight: 320 }} />
   );
 }
 

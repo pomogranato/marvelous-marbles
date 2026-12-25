@@ -24,7 +24,7 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 | FR-10 | **Bahn-Editor**: eigene Bahnen zeichnen und prüfen lassen. | 🔜 Roadmap |
 | FR-11 | **PDF-Export** der Anleitung zum Ausdrucken. | 🔜 Roadmap |
 | FR-12 | **3D-Vorschau** der Bahn: Echte Three.js-Szene mit profilgetreuem Laufkanal (U-Profil mit Seitenwänden), Noppen auf Fahrbahn und Stütztürmen, Tunneldächern als Bogen, Trichter/Becher an Start/Ziel, Schattenwurf, voreingestellten Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht – die Draufsicht ist nur eine Perspektive derselben Szene), Drehung/Zoom per Buttons (kein Drag/Touch/Scroll) und Baufortschritt-Regler (Baustände). | ✅ v0.2 |
-| FR-13 | **Fertige Bauanleitungen**: Feste, handentworfene Modelle ohne Zufall als eigener Tab „Fertige Anleitungen“ – mit Mini-Vorschau, derselben 2D-/3D-Ansicht, Schritt-für-Schritt-Anleitung, Stückliste und Höhenprofil wie generierte Bahnen. Offizielle Hubelino-Originalanleitungen werden wegen Urheberrechts verlinkt (hubelino.de/anleitungen), nicht kopiert. | ✅ v0.3 |
+| FR-13 | **Fertige Bauanleitungen**: Feste, handentworfene Modelle ohne Zufall als eigener Tab „Fertige Anleitungen“ – mit 3D-Mini-Vorschau, derselben 3D-Ansicht, Schritt-für-Schritt-Anleitung, Stückliste und Höhenprofil wie generierte Bahnen. Offizielle Hubelino-Originalanleitungen werden wegen Urheberrechts verlinkt (hubelino.de/anleitungen), nicht kopiert. | ✅ v0.3 |
 
 ## 2. Nichtfunktionale Anforderungen
 
@@ -99,7 +99,7 @@ Größen-Zuordnung: Die Bahnelemente heißen bei Hubelino nach ihrer Länge. Kur
 
 ### 3.5 Fertige Modelle (src/models.js)
 
-Feste, handentworfene Bahnen ohne Zufall (FR-13). Ein Modell ist eine Folge von Teil-Schlüsseln aus dem Teilekatalog (3.3); der Builder `buildModelPlan()` reicht den Cursor wie der Generator von Teil zu Teil weiter und erzeugt denselben Plan-Datentyp (inkl. Kanal-Polylinien, Stütztürmen, Höhenprofil, Statistik). Fertige Modelle nutzen dadurch dieselben Ansichten (2D/3D, Schritte, Stückliste) wie generierte Bahnen.
+Feste, handentworfene Bahnen ohne Zufall (FR-13). Ein Modell ist eine Folge von Teil-Schlüsseln aus dem Teilekatalog (3.3); der Builder `buildModelPlan()` reicht den Cursor wie der Generator von Teil zu Teil weiter und erzeugt denselben Plan-Datentyp (inkl. Kanal-Polylinien, Stütztürmen, Höhenprofil, Statistik). Fertige Modelle nutzen dadurch dieselben Ansichten (3D, Schritte, Stückliste) wie generierte Bahnen.
 
 - **Format:** `id`, `name`, `desc`, `set` (Preset aus 3.4), `start` = [x, y, Richtung, Start-Ebene], `sequence` (beginnt mit `start`, endet mit `end`), optional `tunnels` (Indizes in `sequence` für feste Tunneldächer; ohne Angabe vergibt `finalize` wie beim Generator zufällig).
 - **Validierung:** Kollisionsfreiheit, Ende auf Ebene 0 und Set-Grenzen werden beim Bau geprüft; fehlerhafte Modelle zeigen eine Fehlermeldung statt eines Plans.

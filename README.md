@@ -22,12 +22,12 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 ## Features (Stand v0.1)
 
 - 🎲 **Zufallsgenerator** mit Namen, Spannungs- und Schwierigkeitswert pro Bahn
-- 🗺️ **Bauplan-Ansicht**: Echte 3D-Ansicht mit Three.js – Bahnelemente mit profilgetreuem Laufkanal, Noppen, Baustein-Stütztürmen, Tunneldächern, Gefälle und rollender Kugel, mit vier Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht), Drehung und Zoom per Buttons (kein Drag/Scroll) und Baufortschritt-Regler – plus klassische Draufsicht mit farbigen Bahnelementen, Laufrichtungs-Pfeilen, Ebenen-Nummern, Stütztürmen und Tunneln
+- 🗺️ **Bauplan-Ansicht**: Echte 3D-Ansicht mit Three.js – Bahnelemente mit profilgetreuem Laufkanal, Noppen, Baustein-Stütztürmen, Tunneldächern, Gefälle und rollender Kugel, mit vier Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht), Drehung und Zoom per Buttons (kein Drag/Scroll) und Baufortschritt-Regler
 - 🧱 **Schritt-für-Schritt-Anleitung**: Phase Stütztürme, dann jedes Teil einzeln mit Position (Spalte/Reihe), Ausrichtung, Ebene und Mini-Karte mit Hervorhebung
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
 - 🏆 **Verifikation & Verlauf**: Bewertung gebauter Bahnen, jede Bahn über ihren Code jederzeit exakt reproduzierbar
-- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (5 eigene Entwürfe von mini bis mega) mit Mini-Vorschau, 2D-/3D-Ansicht, Schritt-für-Schritt und Stückliste – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
+- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (5 eigene Entwürfe von mini bis mega) mit 3D-Mini-Vorschau, 3D-Ansicht, Schritt-für-Schritt und Stückliste – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
 - 🧰 **Bestandsverwaltung**: Set-Vorlagen der originalen Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
 - 🐭🦊🐲 **Größen** klein/mittel/groß und **Stile** (gemischt, kurvenreich, rasant)
 
