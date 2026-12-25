@@ -341,6 +341,9 @@ export default function App() {
                 ) : (
                   <li className="flex gap-2"><span>✅</span><span>Die flachen Zwischenstrecken sind kurz genug, damit die Kugel gut in Schwung bleibt.</span></li>
                 )}
+                {plan.checks?.ok ? (
+                  <li className="flex gap-2"><span>✅</span><span>Automatisch nachgerechnet: Alle {plan.pieces.length} Teile schließen lückenlos aneinander an, keines kollidiert, und die Kugel kommt genau auf Ebene 0 an.</span></li>
+                ) : null}
                 {invView.bricks > 0 && plan.bricks > invView.bricks ? (
                   <li className="flex gap-2"><span>⚠️</span><span>Für die Stütztürme braucht ihr ca. {plan.bricks} Bausteine, im Set sind {invView.bricks}. Ergänzt einfach mit euren übrigen Duplo-Steinen.</span></li>
                 ) : invView.bricks === 0 ? (
@@ -396,7 +399,11 @@ export default function App() {
                         <Chip tone="bg-amber-100 text-amber-800">Start: Ebene {mp.startLevel}</Chip>
                         {mp.stats.crossings > 0 ? <Chip tone="bg-purple-100 text-purple-700">{mp.stats.crossings}× Über-/Unterführung</Chip> : null}
                         {mp.tun > 0 ? <Chip tone="bg-blue-100 text-blue-700">{mp.tun} Tunnel</Chip> : null}
+                        {mp.checks?.ok ? <Chip tone="bg-emerald-100 text-emerald-700">✅ geprüft</Chip> : null}
                       </div>
+                      {mp.checks?.warnings?.length ? (
+                        <p className="text-[11px] text-amber-600 mb-2">⚠ {mp.checks.warnings[0]}</p>
+                      ) : null}
                       <div className="text-xs text-slate-400 mb-2">Passt in: {PRESETS[model.set]?.label}</div>
                       <button onClick={() => { setModelId(model.id); setTab("plan"); }}
                         className="mt-auto rounded-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-2">

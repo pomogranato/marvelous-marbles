@@ -1,11 +1,17 @@
 /* ============================================================
-   Fertige Bauanleitungen (feste, handentworfene Modelle)
+   Fertige Bauanleitungen
 
-   Jedes Modell ist eine feste Folge von Bahnelementen. Der Builder
-   verplant die Folge wie der Zufallsgenerator (Cursor wird von Teil
-   zu Teil weitergereicht) und erzeugt denselben Plan-Datentyp wie
-   generateAny(), so dass Bauplan, 3D-Ansicht, Schritt-für-Schritt,
-   Stückliste und Höhenprofil unverändert weiterverwendet werden.
+   Zwei Quellen, ein Plan-Datentyp:
+
+   - HANDENTWORFENE Bahnen als feste Teilefolge (MODELS unten),
+   - GROSSE Bahnen aus der Bahn-Notation (src/trackTexts.js), die
+     beim Start geparst werden.
+
+   Der Builder verplant die Folge wie der Zufallsgenerator (Cursor
+   wird von Teil zu Teil weitergereicht) und erzeugt denselben
+   Plan-Datentyp wie generateAny(), so dass Bauplan, 3D-Ansicht,
+   Schritt-für-Schritt, Stückliste und Höhenprofil unverändert
+   weiterverwendet werden.
 
    Modell-Format:
      id        eindeutige Kennung
@@ -16,18 +22,22 @@
      sequence  Teil-Schlüssel aus D, beginnend mit "start", endend mit "end"
      tunnels   optional: Indizes in sequence, die ein Tunneldach bekommen
 
+   Jede Folge wird vor dem Bauen von traceModel() nachgerechnet
+   (Kollisionen, Ebenen, Kanal-Anschluss, Bestand) und der fertige
+   Plan von validatePlan() geprüft. Fehler landen als Meldung auf
+   der Modellkarte statt in einem kaputten Bauplan.
+
    Hinweis: Die offiziellen Hubelino-Originalanleitungen sind
    urheberrechtlich geschützt und werden hier verlinkt, nicht kopiert
    (siehe Tab "Fertige Anleitungen" in App.jsx). Die Modelle hier sind
    eigene Entwürfe im Hubelino-Stil.
    ============================================================ */
 
-import { D, PRESETS, tryPlace, finalize, mulberry32, hashStr, tp, ndir } from "./engine";
+import { PRESETS, finalize, mulberry32, hashStr } from "./engine.js";
+import { parseTrack, traceModel, validatePlan } from "./trackParser.js";
+import { TRACK_TEXTS } from "./trackTexts.js";
 
-const GRID = 200; // interne Rastergröße beim Verplanen
-const OFF = 100;  // Offset, damit auch negative Design-Koordinaten passen
-
-export const MODELS = [
+const HANDMADE = [
   {
     id: "erste-runde",
     name: "Erste Runde",
@@ -75,53 +85,46 @@ export const MODELS = [
   },
 ];
 
+/* Große Bahnen aus der Bahn-Notation. Scheitert das Lesen, bleibt das
+   Modell in der Liste (die Karte zeigt dann die Fehlermeldung), damit
+   ein Tippfehler in einer Bahn nicht die ganze Bibliothek kostet. */
+function parseTextTracks() {
+  return TRACK_TEXTS.map((text, i) => {
+    const parsed = parseTrack(text);
+    const model = { ...parsed.model, parsed };
+    if (!parsed.ok) {
+      model.id = model.id || "bahn-" + (i + 1);
+      model.name = model.name || "Bahn " + (i + 1);
+      model.desc = model.desc || "Diese Bahn konnte nicht gelesen werden.";
+      model.set = PRESETS[model.set] ? model.set : "mega585";
+    }
+    return model;
+  });
+}
+
+export const MODELS = [...HANDMADE, ...parseTextTracks()];
+
 /* Verplant ein Modell und liefert denselben Plan-Datentyp wie generateAny().
-   Bei Entwurfsfehlern (Kollision, falsches Set, endet nicht auf Ebene 0)
-   wird { error } zurückgegeben. */
+   Bei Entwurfsfehlern (Notation, Kollision, falsches Set, endet nicht auf
+   Ebene 0) wird { error } zurückgegeben. */
 export function buildModelPlan(model) {
+  if (model.parsed && !model.parsed.ok) {
+    return { error: "Bahn-Notation: " + model.parsed.errors.join(" ") };
+  }
   const preset = PRESETS[model.set];
-  const inv = preset ? preset.inv : {};
-  const occ = new Map(), used = {};
-  const pieces = [];
-  let ox = model.start[0] + OFF, oy = model.start[1] + OFF, dir = model.start[2], level = model.start[3];
-  const startLevel = level;
-  let flat = 0, maxFlat = 0;
+  if (!preset) return { error: "Modell „" + model.name + "“: Das Set „" + model.set + "“ ist unbekannt." };
+  const inv = preset.inv;
 
-  for (let i = 0; i < model.sequence.length; i++) {
-    const k = model.sequence[i];
-    const def = D[k];
-    if (!def) return { error: "Modell " + model.id + ": Unbekanntes Teil „" + k + "“." };
-    const p = tryPlace(def, ox, oy, dir, level, occ, GRID, GRID);
-    if (!p) return { error: "Modell „" + model.name + "“: Teil " + (i + 1) + " (" + def.name + ") passt nicht – Kollision oder Rand." };
-    for (const key of p.cells) { let s = occ.get(key); if (!s) occ.set(key, s = new Set()); for (const l of p.levels) s.add(l); }
-    used[def.inv || "terminal"] = (used[def.inv || "terminal"] || 0) + 1;
-    pieces.push({
-      k, ox, oy, dir, level, drop: def.drop, len: def.len, crossing: p.crossing, def,
-      cells: p.cells.map((key) => key.split(",").map(Number)),
-    });
-    maxFlat = Math.max(maxFlat, flat);
-    flat = def.drop ? 0 : flat + def.len;
-    level -= def.drop;
-    if (def.exit) {
-      const ne = tp([def.exit[0], def.exit[1]], dir, [ox, oy]);
-      ox = ne[0]; oy = ne[1]; dir = ndir(dir, def.exit[2]);
-    }
-  }
-
-  if (pieces[0].k !== "start" || pieces[pieces.length - 1].k !== "end") {
-    return { error: "Modell „" + model.name + "“: Die Folge muss mit start beginnen und mit end aufhören." };
-  }
-  if (level !== 0) {
-    return { error: "Modell „" + model.name + "“: Endet auf Ebene " + level + " statt 0 – Rutschen und Start-Ebene passen nicht zusammen." };
-  }
-  for (const k of Object.keys(used)) {
-    if (used[k] > (inv[k] || 0)) {
-      return { error: "Modell „" + model.name + "“: Braucht " + used[k] + "× " + k + ", im Set " + model.set + " sind nur " + (inv[k] || 0) + "." };
-    }
+  const trace = traceModel(model);
+  if (!trace.ok) {
+    return { error: "Modell „" + model.name + "“: " + trace.errors.join(" ") };
   }
 
   const rng = mulberry32(hashStr(model.id));
-  const plan = finalize({ pieces, used, occ, maxFlat, startLevel }, inv, rng, model.tunnels);
+  const plan = finalize(
+    { pieces: trace.pieces, used: trace.used, occ: trace.occupancy, maxFlat: trace.maxFlat, startLevel: trace.startLevel },
+    inv, rng, model.tunnels,
+  );
   plan.name = model.name;
 
   /* Koordinaten so verschieben, dass die Bounding-Box bei (0,0) beginnt –
@@ -142,6 +145,12 @@ export function buildModelPlan(model) {
   for (const t of plan.towers) t.cell = shift(t.cell);
   plan.bbox = [0, 0, plan.bbox[2], plan.bbox[3]];
 
+  const checks = validatePlan(plan, inv);
+  if (!checks.ok) {
+    return { error: "Modell „" + model.name + "“ ist nicht baubar: " + checks.errors.join(" ") };
+  }
+
+  plan.checks = { ok: checks.ok, errors: checks.errors, warnings: checks.warnings };
   plan.isModel = true;
   plan.modelId = model.id;
   plan.modelDesc = model.desc;
