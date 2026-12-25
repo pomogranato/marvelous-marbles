@@ -310,14 +310,13 @@ export default function App() {
                   </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#FFC107] align-middle" /> Bahnen</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#EF5350] align-middle" /> Kurven</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#42A5F5] align-middle" /> Kehren</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#66BB6A] align-middle" /> Rutschen</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#26A69A] align-middle" /> Kurvenrutschen</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#5C6BC0] align-middle" /> Wenderutschen</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#7E57C2] align-middle" /> Kreuzung</span>
-                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#8D6E63] align-middle" /> Stützturm (Zahl = Höhe)</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#F5C400] align-middle" /> Bahnen & Kreuzung</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#E30613] align-middle" /> Kurven</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#0061A8] align-middle" /> Kehren & Kurvenrutschen</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#008D36] align-middle" /> Rutschen & Wenderutschen</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#607D8B] align-middle" /> Tunneldach</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-[#90A4AE] align-middle" /> Start/Ziel</span>
+                <span><span className="inline-block w-2.5 h-2.5 rounded-sm bg-white border border-slate-300 align-middle" /> Stützturm aus weißen Bausteinen (Zahl = Höhe)</span>
                 <span>Die rollende Kugel zeigt die Laufrichtung – Reihenfolge und Positionen stehen in der Schritt-für-Schritt-Anleitung.</span>
               </div>
             </div>
@@ -360,7 +359,7 @@ export default function App() {
             </div>
 
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
-              <b>Tipp zum Bauen:</b> Legt zuerst die Grundplatte(n) oder baut frei auf dem Tisch. Die braunen Punkte im Plan zeigen, wo Stütztürme stehen (Zahl = Höhe in Bausteinen). Rutscht eine Bahn unter einer anderen hindurch, steht der Turm etwas versetzt daneben. Und: Der Plan ist ein Vorschlag, wenn etwas nicht sofort klappt, darf die Bahn ruhig leicht abweichen, Hauptsache, die Kugel rollt!
+              <b>Tipp zum Bauen:</b> Legt zuerst die Grundplatte(n) oder baut frei auf dem Tisch. Die weißen Türme im Plan zeigen, wo Stütztürme stehen (Zahl = Höhe in Bausteinen). Rutscht eine Bahn unter einer anderen hindurch, steht der Turm etwas versetzt daneben. Und: Der Plan ist ein Vorschlag, wenn etwas nicht sofort klappt, darf die Bahn ruhig leicht abweichen, Hauptsache, die Kugel rollt!
             </div>
           </div>
         ) : null}
