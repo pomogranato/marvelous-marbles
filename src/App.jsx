@@ -96,7 +96,6 @@ export default function App() {
   useEffect(() => {
     saveState({ size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId });
   }, [size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId]);
-  useEffect(() => { setStepSel(0); }, [plan]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(""), 3000);
@@ -114,6 +113,7 @@ export default function App() {
   const activeEntry = modelPlans.find((e) => e.model.id === modelId) || null;
   const activeModel = activeEntry ? activeEntry.model : null;
   const plan = activeEntry ? activeEntry.plan : genPlan;
+  useEffect(() => { setStepSel(0); }, [plan]);
   const invView = activeModel && PRESETS[activeModel.set] ? PRESETS[activeModel.set].inv : inv;
   useEffect(() => { setUpto3d(null); }, [plan]);
 
