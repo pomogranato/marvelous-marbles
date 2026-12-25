@@ -27,26 +27,46 @@ const UP = new THREE.Vector3(0, 0, 1);
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* 2D-CatmullRom ueber Kanalpunkte, dann z nach Bogenlaenge.
-   Rueckgabe: { pts: [{p:Vector3, t:Vector3}], total } mit Tangenten. */
+/* Kanal exakt aus dem Pfad-Datenmodell abtasten: Linien und echte
+   Kreisboegen (90°-Kurven als Viertelkreis, 180°-Kehren als Halbkreis).
+   z faellt bei Rutschen proportional zur zurueckgelegten Bogenlaenge. */
 function samplePath(p) {
-  const chan = p.chan.map((c) => new THREE.Vector2(c[0], c[1]));
-  const curve = new THREE.SplineCurve(chan);
-  const approxLen = p.def.len || 2;
-  const n = clamp(Math.round(approxLen * 6), 8, 96);
-  const raw = curve.getPoints(n);
-  /* kumulative Bogenlaenge */
+  const raw = [];
+  const cum = [0];
   let total = 0;
-  const dist = [0];
-  for (let i = 1; i < raw.length; i++) {
-    total += raw[i].distanceTo(raw[i - 1]);
-    dist.push(total);
+  const push = (x, y) => {
+    if (raw.length) {
+      const l = raw[raw.length - 1];
+      const d = Math.hypot(x - l[0], y - l[1]);
+      if (d < 1e-6) return;
+      total += d;
+    }
+    raw.push([x, y]);
+    cum.push(total);
+  };
+  for (const s of (p.path || [])) {
+    if (s.line) {
+      const a = s.line[0], b = s.line[1];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(1, Math.ceil(L / 0.4));
+      for (let i = raw.length ? 1 : 0; i <= n; i++) {
+        push(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n);
+      }
+    } else if (s.arc) {
+      const { c, r, a0, a1 } = s.arc;
+      const deg = Math.abs(a1 - a0);
+      const n = Math.max(4, Math.ceil(deg / 5));
+      const rad = Math.PI / 180;
+      for (let i = raw.length ? 1 : 0; i <= n; i++) {
+        const ang = (a0 + (a1 - a0) * i / n) * rad;
+        push(c[0] + Math.cos(ang) * r, c[1] + Math.sin(ang) * r);
+      }
+    }
   }
   const z0 = p.level * LH + BODY_TOP;
   const pts = raw.map((q, i) => {
-    const frac = total > 0 ? dist[i] / total : 0;
-    const z = z0 - (p.drop ? frac * LH : 0);
-    return { p: new THREE.Vector3(q.x, q.y, z), t: null };
+    const frac = total > 0 ? cum[i] / total : 0;
+    return { p: new THREE.Vector3(q[0], q[1], z0 - (p.drop ? frac * LH : 0)), t: null };
   });
   /* Tangenten (zentrale Differenzen) */
   for (let i = 0; i < pts.length; i++) {
