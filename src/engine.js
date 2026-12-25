@@ -7,6 +7,7 @@
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const RGT = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 const tp = (p, d, o) => [o[0] + p[0] * DIRS[d][0] + p[1] * RGT[d][0], o[1] + p[0] * DIRS[d][1] + p[1] * RGT[d][1]];
+const arcPt = (a, ang) => { const r = Math.PI / 180; return [a.c[0] + Math.cos(ang * r) * a.r, a.c[1] + Math.sin(ang * r) * a.r]; };
 const ndir = (d, t) => (d + t + 4) % 4;
 const manh = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -14,100 +15,18 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 const pickR = (rng, arr) => arr[Math.floor(rng() * arr.length)];
 const shuffle = (a, rng) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } };
 
-const D = {
-  start: { name: "Startstück", size: "2×2", blk: [0, 0, 2, 2], exit: [2, 0, 0], drop: 0, len: 0 },
-  end: { name: "Zielstück", size: "2×2", blk: [0, 0, 2, 2], exit: null, drop: 0, len: 1 },
-  s2: { name: "Kurze Bahn", size: "2×2", inv: "s2", w: 1.2, blk: [0, 0, 2, 2], exit: [2, 0, 0], drop: 0, len: 2 },
-  s4: { name: "Mittlere Bahn", size: "4×2", inv: "s4", w: 1.5, blk: [0, 0, 4, 2], exit: [4, 0, 0], drop: 0, len: 4, tun: 1 },
-  s8: { name: "Lange Bahn", size: "8×2", inv: "s8", w: 1.3, blk: [0, 0, 8, 2], exit: [8, 0, 0], drop: 0, len: 8, tun: 1 },
-  c2r: { name: "Kurve", size: "2×2", inv: "c2", w: 2.4, blk: [0, 0, 2, 2], exit: [1, 2, 1], drop: 0, len: 2.2, mid: [[0.8, 0.8]] },
-  c2l: { name: "Kurve", size: "2×2", inv: "c2", w: 2.4, blk: [0, -1, 2, 2], exit: [1, -1, 3], drop: 0, len: 2.2, mid: [[1.2, 0.2]] },
-  c4r: { name: "Große Kurve", size: "4×4", inv: "c4", w: 2.8, blk: [0, 0, 4, 4], exit: [3, 4, 1], drop: 0, len: 4.5, mid: [[2.4, 0.6], [3.4, 2.4]] },
-  c4l: { name: "Große Kurve", size: "4×4", inv: "c4", w: 2.8, blk: [0, -3, 4, 4], exit: [3, -3, 3], drop: 0, len: 4.5, mid: [[2.4, 0.4], [3.4, -1.6]] },
-  w6: { name: "Kehre", size: "6×6", inv: "w6", w: 2.0, blk: [0, 0, 6, 6], exit: [0, 6, 2], drop: 0, len: 9, mid: [[5.5, 0.5], [5.5, 5.5]] },
-  x2: { name: "Kreuzung", size: "2×2", inv: "x2", w: 1.6, blk: [0, 0, 2, 2], exit: [2, 0, 0], drop: 0, len: 2, cross: 1 },
-  r2: { name: "Kurze Rutsche", size: "2×2", inv: "r2", w: 1.8, blk: [0, 0, 2, 2], exit: [2, 0, 0], drop: 1, len: 2 },
-  r4: { name: "Mittlere Rutsche", size: "4×2", inv: "r4", w: 2.4, blk: [0, 0, 4, 2], exit: [4, 0, 0], drop: 1, len: 4, tun: 1 },
-  r8: { name: "Lange Rutsche", size: "8×2", inv: "r8", w: 2.2, blk: [0, 0, 8, 2], exit: [8, 0, 0], drop: 1, len: 8, tun: 1 },
-  cr4r: { name: "Kurvenrutsche", size: "4×4", inv: "cr4", w: 2.6, blk: [0, 0, 4, 4], exit: [3, 4, 1], drop: 1, len: 4.5, mid: [[2.4, 0.6], [3.4, 2.4]] },
-  cr4l: { name: "Kurvenrutsche", size: "4×4", inv: "cr4", w: 2.6, blk: [0, -3, 4, 4], exit: [3, -3, 3], drop: 1, len: 4.5, mid: [[2.4, 0.4], [3.4, -1.6]] },
-  wr6: { name: "Wenderutsche", size: "6×6", inv: "wr6", w: 2.0, blk: [0, 0, 6, 6], exit: [0, 6, 2], drop: 1, len: 9, mid: [[5.5, 0.5], [5.5, 5.5]] },
-};
+/* Teile-Katalog, Farben, Groessen, Sets und Stuecklisten liegen als
+   Datenmodell in pieces.json (inkl. exakter Kanal-Geometrie: Linien
+   und Kreisboegen je Teil). */
+import DATA from "./pieces.json";
+const D = DATA.pieces;
+const COLORS = DATA.colors;
+const SIZES = DATA.sizes;
+const STYLES = DATA.styles;
+const PRESETS = DATA.presets;
+const PIECE_ROWS = DATA.partRows;
 const TRACK = ["s2", "s4", "s8", "c2r", "c2l", "c4r", "c4l", "w6", "x2", "r2", "r4", "r8", "cr4r", "cr4l", "wr6"];
 const kindOf = (d) => (d.drop ? "slide" : d.exit && d.exit[2] ? "turn" : "straight");
-
-/* Farbpalette im Stil der originalen Hubelino-Kugelbahn:
-   Bahnelemente in den vier klassischen Farben Gelb/Rot/Blau/Gruen,
-   Grundplatte gruen, Bausteine weiss. */
-const COLORS = {
-  s2: "#F5C400", s4: "#F5C400", s8: "#F5C400",
-  c2r: "#E30613", c2l: "#E30613", c4r: "#E30613", c4l: "#E30613",
-  w6: "#0061A8", x2: "#F5C400",
-  r2: "#008D36", r4: "#008D36", r8: "#008D36",
-  cr4r: "#0061A8", cr4l: "#0061A8", wr6: "#008D36",
-  start: "#90A4AE", end: "#90A4AE",
-};
-
-const SIZES = {
-  klein: { label: "Klein", emoji: "🐭", level: 3, target: 16, grid: 14 },
-  mittel: { label: "Mittel", emoji: "🦊", level: 5, target: 30, grid: 22 },
-  gross: { label: "Groß", emoji: "🐲", level: 7, target: 48, grid: 30 },
-};
-const STYLES = {
-  gemischt: "Gemischt",
-  kurvenreich: "Kurvenreich",
-  rasant: "Rasant",
-};
-const PRESETS = {
-  mini45: {
-    label: "Baukasten mini (45 Teile)",
-    desc: "45 Teile: 21 Bahnelemente, 21 Bausteine, 1 Grundplatte, 2 Kugeln",
-    inv: { s2: 2, s4: 2, s8: 0, c2: 6, c4: 2, w6: 0, x2: 0, r2: 3, r4: 2, r8: 0, cr4: 0, wr6: 0, tunnel: 2, terminal: 2, bricks: 21, kugeln: 2 },
-  },
-  basis123: {
-    label: "Baukasten basis (123 Teile)",
-    desc: "123 Teile: 50 Bahnelemente, 67 Bausteine, 2 Grundplatten, 4 Kugeln",
-    inv: { s2: 8, s4: 2, s8: 3, c2: 6, c4: 7, w6: 5, x2: 1, r2: 3, r4: 8, r8: 0, cr4: 0, wr6: 0, tunnel: 4, terminal: 3, bricks: 67, kugeln: 4 },
-  },
-  maxi213: {
-    label: "Baukasten maxi (213 Teile)",
-    desc: "213 Teile: 90 Bahnelemente, 118 Bausteine, 1 Grundplatte, 4 Kugeln",
-    inv: { s2: 12, s4: 8, s8: 4, c2: 12, c4: 8, w6: 5, x2: 1, r2: 4, r4: 8, r8: 0, cr4: 8, wr6: 8, tunnel: 8, terminal: 4, bricks: 118, kugeln: 4 },
-  },
-  mega585: {
-    label: "Baukasten mega (585 Teile)",
-    desc: "585 Teile: 162 Bahnelemente, 377 Bausteine, 18 Sonderbauteile, 2 Grundplatten, 26 Kugeln",
-    inv: { s2: 19, s4: 14, s8: 12, c2: 26, c4: 13, w6: 6, x2: 1, r2: 17, r4: 14, r8: 0, cr4: 18, wr6: 2, tunnel: 16, terminal: 4, bricks: 377, kugeln: 26 },
-  },
-  bahnelemente55: {
-    label: "55-teiliges Bahnelemente Set",
-    desc: "55 Teile: 51 Bahnelemente, 4 Kugeln (ohne Bausteine und Grundplatte)",
-    inv: { s2: 8, s4: 2, s8: 4, c2: 6, c4: 8, w6: 5, x2: 1, r2: 2, r4: 8, r8: 0, cr4: 0, wr6: 0, tunnel: 4, terminal: 3, bricks: 0, kugeln: 4 },
-  },
-  bahnelemente128: {
-    label: "128-teiliges Bahnelemente Set",
-    desc: "128 Teile: 124 Bahnelemente, 4 Kugeln (ohne Bausteine und Grundplatte)",
-    inv: { s2: 12, s4: 8, s8: 8, c2: 16, c4: 12, w6: 8, x2: 2, r2: 10, r4: 12, r8: 0, cr4: 16, wr6: 8, tunnel: 8, terminal: 4, bricks: 0, kugeln: 4 },
-  },
-};
-const PIECE_ROWS = [
-  { inv: "s2", name: "Kurze Bahn", size: "2×2", color: "#F5C400" },
-  { inv: "s4", name: "Mittlere Bahn", size: "4×2", color: "#F5C400" },
-  { inv: "s8", name: "Lange Bahn", size: "8×2", color: "#F5C400" },
-  { inv: "c2", name: "Kurve", size: "2×2", color: "#E30613" },
-  { inv: "c4", name: "Große Kurve", size: "4×4", color: "#E30613" },
-  { inv: "w6", name: "Kehre (180°)", size: "6×6", color: "#0061A8" },
-  { inv: "x2", name: "Kreuzung", size: "2×2", color: "#F5C400" },
-  { inv: "r2", name: "Kurze Rutsche", size: "2×2", color: "#008D36" },
-  { inv: "r4", name: "Mittlere Rutsche", size: "4×2", color: "#008D36" },
-  { inv: "r8", name: "Lange Rutsche", size: "8×2", color: "#008D36" },
-  { inv: "cr4", name: "Kurvenrutsche", size: "4×4", color: "#0061A8" },
-  { inv: "wr6", name: "Wenderutsche (180°)", size: "6×6", color: "#008D36" },
-  { inv: "tunnel", name: "Tunneldach", size: "3×2", color: "#607D8B" },
-  { inv: "terminal", name: "Start-/Zielstück", size: "2×2", color: "#90A4AE" },
-  { inv: "bricks", name: "Bausteine (für Stütztürme)", size: "-", color: "#F4F4F0" },
-  { inv: "kugeln", name: "Kugeln", size: "-", color: "#CFD8DC" },
-];
 
 const NAME_A = ["Turbo", "Blitz", "Raketen", "Achter", "Schlangen", "Kometen", "Donner", "Piraten", "Drachen", "Wirbel", "Galaxie", "Flink"];
 const NAME_B = ["loop", "schuss", "schlange", "sturzflug", "kurve", "sprint", "tornado", "sprung", "wirbel", "flitzer", "rutsche", "achterbahn"];
@@ -262,16 +181,24 @@ function finalize(r, inv, rng, fixedTunnels) {
   for (const p of pieces) {
     const d = p.def;
     p.entry = tp([0, 0.5], p.dir, [p.ox, p.oy]);
-    if (p.k === "start") { p.exitPt = tp([2, 0.5], p.dir, [p.ox, p.oy]); p.chan = [tp([1, 1], p.dir, [p.ox, p.oy]), p.exitPt]; }
-    else if (p.k === "end") { p.exitPt = null; p.chan = [p.entry, tp([1, 1], p.dir, [p.ox, p.oy])]; }
+    /* Exakte Kanal-Geometrie aus dem Datenmodell: Linien und Kreisboegen
+       vom lokalen in globale Koordinaten drehen (Winkel um dir*90°). */
+    p.path = (d.path || []).map((s) => s.line
+      ? { line: [tp(s.line[0], p.dir, [p.ox, p.oy]), tp(s.line[1], p.dir, [p.ox, p.oy])] }
+      : { arc: { c: tp(s.arc.c, p.dir, [p.ox, p.oy]), r: s.arc.r, a0: s.arc.a0 + p.dir * 90, a1: s.arc.a1 + p.dir * 90 } });
+    if (p.k === "start") { p.exitPt = tp([2, 0.5], p.dir, [p.ox, p.oy]); }
+    else if (p.k === "end") { p.exitPt = null; }
     else {
       const ne = tp([d.exit[0], d.exit[1]], p.dir, [p.ox, p.oy]);
       const nd2 = ndir(p.dir, d.exit[2]);
       p.exitPt = tp([0, 0.5], nd2, ne);
-      const mid = (d.mid || [[d.len, 0.5]]).map((m) => tp(m, p.dir, [p.ox, p.oy]));
-      const chan = [p.entry].concat(mid, [p.exitPt]);
-      p.chan = chan.filter((c, i) => i === 0 || Math.abs(c[0] - chan[i - 1][0]) + Math.abs(c[1] - chan[i - 1][1]) > 0.01);
     }
+    /* Grobe Polyline (Segment-Endpunkte) fuer einfachere Nutzer */
+    p.chan = [];
+    for (const s of p.path) p.chan.push(s.line ? s.line[0] : arcPt(s.arc, s.arc.a0));
+    const ls = p.path[p.path.length - 1];
+    if (ls) p.chan.push(ls.line ? ls.line[1] : arcPt(ls.arc, ls.arc.a1));
+    if (!p.chan.length) p.chan = [p.entry];
     p.t0 = travel; travel += p.len;
     const bx = d.blk[0], by = d.blk[1], bw = d.blk[2], bh = d.blk[3];
     const cs = [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]].map((c) => tp(c, p.dir, [p.ox, p.oy]));

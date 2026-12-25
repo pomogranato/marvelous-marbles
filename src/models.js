@@ -133,6 +133,9 @@ export function buildModelPlan(model) {
     p.entry = shift(p.entry);
     if (p.exitPt) p.exitPt = shift(p.exitPt);
     p.chan = p.chan.map(shift);
+    p.path = p.path.map((s) => s.line
+      ? { line: [shift(s.line[0]), shift(s.line[1])] }
+      : { arc: { c: shift(s.arc.c), r: s.arc.r, a0: s.arc.a0, a1: s.arc.a1 } });
     p.cells = p.cells.map(shift);
     p.bx -= x0; p.by -= y0;
   }
