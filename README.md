@@ -27,7 +27,8 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
 - 🏆 **Verifikation & Verlauf**: Bewertung gebauter Bahnen, jede Bahn über ihren Code jederzeit exakt reproduzierbar
-- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (5 eigene Entwürfe von mini bis mega) mit 3D-Mini-Vorschau, 3D-Ansicht, Schritt-für-Schritt und Stückliste – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
+- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (9 eigene Entwürfe von mini bis mega) mit 3D-Mini-Vorschau, 3D-Ansicht, Schritt-für-Schritt und Stückliste – darunter vier richtig große Bahnen (bis 9 Ebenen, 37 Teile, 15 Über-/Unterführungen, über 130 Noppen Strecke) – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
+- ✅ **Bahn-Prüfer**: Jede fertige Bahn wird vor dem Anzeigen nachgerechnet (Raster, Kollisionen, Ebenen, Kanal-Anschluss, Bestand). Die großen Bahnen stehen als Text in einer eigenen Bahn-Notation und werden von einem Parser gelesen; `npm test` prüft alles.
 - 🧰 **Bestandsverwaltung**: Set-Vorlagen der originalen Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
 - 🐭🦊🐲 **Größen** klein/mittel/groß und **Stile** (gemischt, kurvenreich, rasant)
 
@@ -37,7 +38,8 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 npm install
 npm run dev      # Entwicklungsserver
 npm run build    # Produktions-Build nach dist/
-npm run preview # Build lokal ansehen
+npm run preview  # Build lokal ansehen
+npm test         # alle fertigen Bahnen prüfen (Parser + Nachrechnen, Node 22+)
 ```
 
 ## Projektstruktur
@@ -48,12 +50,16 @@ marvelous-marbles/
 │   └── SPEC.md        # Anforderungen, Domänenmodell, Algorithmus, Roadmap
 ├── src/
 │   ├── engine.js      # Kern: Geometrie, Kollisionsprüfung, Zufallsgenerator (pure Logik, kein React)
-│   ├── models.js      # Fertige Bauanleitungen: Modell-Daten + Builder (nutzt die Engine)
+│   ├── models.js      # Fertige Bauanleitungen: handentworfene Modelle + Builder (nutzt die Engine)
+│   ├── trackParser.js # Bahn-Notation: Parser und Prüfer (Nachrechnen der Teilefolge)
+│   ├── trackTexts.js  # Die großen fertigen Bahnen als Text in der Bahn-Notation
 │   ├── track3d.js     # 3D-Geometrie der Bahnelemente (Three.js, aus Engine-Daten)
 │   ├── Scene3D.jsx    # 3D-Ansicht: Kamera, Licht, Orbit-Steuerung, rollende Kugel
 │   ├── App.jsx        # UI: Bauplan, fertige Anleitungen, Schritt-für-Schritt, Stückliste, Bestand, Verlauf
-│   ├── main.jsx       # Einstieg
-│   └── index.css      # Tailwind-Einbindung
+│   ├── index.css      # Tailwind-Einbindung
+│   └── main.jsx       # Einstieg
+├── scripts/
+│   └── check-tracks.mjs  # npm test: prüft alle fertigen Bahnen
 ├── index.html
 ├── package.json
 ├── vite.config.js
@@ -72,6 +78,31 @@ Die Engine plant auf einem Duplo-Stud-Raster (Draufsicht) mit Ebenen: Jedes Bahn
 - **Finalisierung**: Stütztürme, Tunnel, Höhenprofil, Stückliste, Spannungswert und Bahnname
 
 Details und Regeln: **[docs/SPEC.md](docs/SPEC.md)**
+
+## Neue (große) Bahn hinzufügen
+
+Die großen fertigen Bahnen stehen in **[src/trackTexts.js](src/trackTexts.js)** als Text; ein Eintrag sieht so aus:
+
+```
+id: riesen-schlange
+name: Riesen-Schlange
+beschreibung: Kurzer Text für die Modellkarte.
+set: mega585
+start: 23 20 west 9
+tunnel: 3 4 6 10
+teile: start c2l s8 r4 c4r s8 wr6
+  c4l cr4r s4 c4r r4 c4r s8
+  cr4r s8 c4r cr4l x2 c4l cr4l s2
+  c2l c2r c2l r2 c2l s4 r2 c4r s4 end
+```
+
+- `start:` Spalte, Reihe, Richtung (`o/ost`, `s/süd`, `w/west`, `n/nord` oder `0–3`), Start-Ebene = Anzahl der Rutschen.
+- `teile:` Teil-Schlüssel aus [src/pieces.json](src/pieces.json) in Fahrtrichtung; `s8*3` heißt „Teil dreimal“, `#` ist Kommentar,
+  Zeilen ohne Schlüssel setzen die Liste fort.
+- `tunnel:` Indizes (ab 1) der Teile, die ein Tunneldach bekommen – nur mittlere/lange Bahnen und Rutschen.
+
+Danach `npm test` laufen lassen: Der Prüfer rechnet die Folge Teil für Teil nach und meldet Kollisionen, Ebenensprünge,
+Lücken im Laufkanal, verbotene Tunneldächer und fehlende Teile im Set – mit Zeilen- bzw. Teilnummer.
 
 ## Roadmap
 

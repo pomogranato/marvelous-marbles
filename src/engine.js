@@ -18,7 +18,7 @@ const shuffle = (a, rng) => { for (let i = a.length - 1; i > 0; i--) { const j =
 /* Teile-Katalog, Farben, Groessen, Sets und Stuecklisten liegen als
    Datenmodell in pieces.json (inkl. exakter Kanal-Geometrie: Linien
    und Kreisboegen je Teil). */
-import DATA from "./pieces.json";
+import DATA from "./pieces.json" with { type: "json" };
 const D = DATA.pieces;
 const COLORS = DATA.colors;
 const SIZES = DATA.sizes;
