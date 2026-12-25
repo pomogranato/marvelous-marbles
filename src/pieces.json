@@ -159,7 +159,7 @@
     },
     "xxl-sammlung": {
       "label": "Sammlung XXL (4× mega + 2× Bahnelemente 128)",
-      "desc": "Empfehlung für die Riesigen Bahnen: 4× Baukasten mega und 2× Bahnelemente-Set 128 = 792 Bahnelemente, rund 3200 Bausteine für die hohen Stütztürme, 24 Start-/Zielstücke, 80 Tunneldächer, 112 Kugeln. Kein offizielles Set, sondern die Sammlung, für die die Riesigen Bahnen gerechnet sind.",
+      "desc": "Empfehlung für die Riesigen Bahnen: 4× Baukasten mega und 2× Bahnelemente-Set 128 = 792 Bahnelemente, rund 3200 Bausteine für die hohen Stütztürme, 24 Start-/Zielstücke, 80 Tunneldächer, 112 Kugeln. Kein offizielles Set, sondern die Sammlung, für die die Riesigen Bahnen gerechnet sind. Für die Grundfläche (bis 56 x 6 Noppen) braucht ihr mehrere große Grundplatten (24 x 24 Noppen) nebeneinander – Grundplatten sind in keinem Set enthalten.",
       "official": false,
       "inv": { "s2": 100, "s4": 72, "s8": 64, "c2": 136, "c4": 76, "w6": 40, "x2": 8, "r2": 88, "r4": 80, "r8": 0, "cr4": 104, "wr6": 24, "tunnel": 80, "terminal": 24, "bricks": 3200, "kugeln": 112 }
     }
