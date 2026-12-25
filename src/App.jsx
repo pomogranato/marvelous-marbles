@@ -336,7 +336,7 @@ export default function App() {
                 {plan.stats.crossings > 0 ? (
                   <li className="flex gap-2"><span>🤩</span><span>Spannend: Die Kugel fährt {plan.stats.crossings === 1 ? "einmal" : plan.stats.crossings + "mal"} unter einer anderen Bahnebene hindurch oder darüber hinweg!</span></li>
                 ) : null}
-                {plan.maxFlat > 14 ? (
+                {plan.maxFlat > 24 ? (
                   <li className="flex gap-2"><span>⚠️</span><span>Längere flache Strecke ({Math.round(plan.maxFlat)} Noppen ohne Gefälle): Die Kugel wird dort sichtbar langsamer. Wenn ihr mehr Schwung wollt, baut an der Stelle eine Extra-Rutsche ein.</span></li>
                 ) : (
                   <li className="flex gap-2"><span>✅</span><span>Die flachen Zwischenstrecken sind kurz genug, damit die Kugel gut in Schwung bleibt.</span></li>
@@ -559,7 +559,7 @@ export default function App() {
                 {presetId === "custom" ? <span className="rounded-full px-4 py-2 text-sm font-semibold bg-slate-800 text-white">Eigener Bestand</span> : null}
               </div>
               {PRESETS[presetId] ? (
-                <p className="text-xs text-slate-500 mt-2">Offizieller Set-Inhalt ({PRESETS[presetId].label}): {PRESETS[presetId].desc}</p>
+                <p className="text-xs text-slate-500 mt-2">{PRESETS[presetId].official === false ? "Empfohlene Sammlung" : "Offizieller Set-Inhalt"} ({PRESETS[presetId].label}): {PRESETS[presetId].desc}</p>
               ) : null}
             </div>
             <div className="bg-white rounded-2xl shadow p-5">

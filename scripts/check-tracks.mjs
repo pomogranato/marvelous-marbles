@@ -65,6 +65,9 @@ TRACK_TEXTS.forEach((text, i) => {
 }
 
 /* ---------- 3. Fertige Bahnen ---------- */
+/* Anforderung: die Bahnen in der Notation sind die Riesen und haben
+   mindestens 200 Teile. */
+const MIN_TRACK_PIECES = 200;
 section("3. Fertige Bahnen bauen und prüfen");
 for (const model of MODELS) {
   const label = `${model.name} [${model.set}]`;
@@ -74,6 +77,10 @@ for (const model of MODELS) {
   if (plan.error) { fail(`${label}: ${plan.error}`); continue; }
   const chk = plan.checks || { ok: false, errors: ["nicht geprüft"], warnings: [] };
   if (!chk.ok) { for (const e of chk.errors) fail(`${label}: ${e}`); continue; }
+  if (model.parsed && plan.pieces.length < MIN_TRACK_PIECES) {
+    fail(`${label}: nur ${plan.pieces.length} Teile – die Riesen-Bahnen brauchen mindestens ${MIN_TRACK_PIECES}.`);
+    continue;
+  }
   for (const w of chk.warnings) console.log(`  ⚠ ${label}: ${w}`);
 
   const again = buildModelPlan(model);

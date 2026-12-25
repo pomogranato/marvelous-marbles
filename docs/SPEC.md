@@ -2,7 +2,7 @@
 
 **Zweck:** Zufällige Kugelbahn-Baupläne für steckbausteinkompatible Kugelbahnsysteme (insbesondere Hubelino), abgestimmt auf den tatsächlichen Teile-Bestand einer Familie, als bebilderte Schritt-für-Schritt-Anleitung zum Nachbauen und Verifizieren.
 
-**Status: v0.4**. Diese Spec ist lebendig: Neue Anforderungen und Erkenntnisse aus dem Nachbauen fließen hier ein.
+**Status: v0.5**. Diese Spec ist lebendig: Neue Anforderungen und Erkenntnisse aus dem Nachbauen fließen hier ein.
 
 ---
 
@@ -25,7 +25,7 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 | FR-11 | **PDF-Export** der Anleitung zum Ausdrucken. | 🔜 Roadmap |
 | FR-12 | **3D-Vorschau** der Bahn: Echte Three.js-Szene mit massiven Vollziegel-Bahnelementen wie die Original-Teile (halbrunde, eingelassene Laufrinne, glatte Oberseiten ohne Noppen; Kehre/Wenderutsche mit Noppen-Podest in der Mitte), Noppen auf Grundplatte und Stützturm-Bausteinen, Tunneldach als aufgesetzter Ziegel mit 6 Noppen und halbrunder Ausnehmung, Trichter/Becher an Start/Ziel, Schattenwurf, voreingestellten Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht – die Draufsicht ist nur eine Perspektive derselben Szene), Drehung/Zoom per Buttons (kein Drag/Touch/Scroll) und Baufortschritt-Regler (Baustände). | ✅ v0.2 |
 | FR-13 | **Fertige Bauanleitungen**: Feste, handentworfene Modelle ohne Zufall als eigener Tab „Fertige Anleitungen“ – mit 3D-Mini-Vorschau, derselben 3D-Ansicht, Schritt-für-Schritt-Anleitung, Stückliste und Höhenprofil wie generierte Bahnen. Offizielle Hubelino-Originalanleitungen werden wegen Urheberrechts verlinkt (hubelino.de/anleitungen), nicht kopiert. | ✅ v0.3 |
-| FR-14 | **Große, fest hinterlegte Bahnen**: Zusätzlich zur Bibliothek vier große, spannende Bahnen (bis 9 Ebenen, 37 Teile, 15 Über-/Unterführungen) – nicht zufällig, sondern fest gespeichert. Die Teilefolgen stehen in einer eigenen **Bahn-Notation** (`src/trackTexts.js`) und werden von einem **Parser samt Prüfer** (`src/trackParser.js`) gelesen: Rastergrenzen, Kollisionen, Ebenenverlauf, Kanal-Anschluss, Tunneldach-Regeln und Set-Bestand werden vor dem Anzeigen geprüft; Fehler erscheinen als Meldung auf der Modellkarte statt als kaputter Bauplan. | ✅ v0.4 |
+| FR-14 | **Riesige, fest hinterlegte Bahnen**: Drei große Bahnen mit **mindestens 200 Teilen** (206–212 Teile, 28–32 Etagen, 680–731 Noppen Strecke, 173–180 Über-/Unterführungen, 12–32 Tunneldächer). Die Teilefolgen stehen in einer eigenen **Bahn-Notation** (`src/trackTexts.js`) und werden von einem **Parser samt Prüfer** (`src/trackParser.js`) gelesen: Rastergrenzen, Kollisionen, Ebenenverlauf, Kanal-Anschluss, Tunneldach-Regeln und Set-Bestand werden vor dem Anzeigen geprüft. Die Mindestgröße von 200 Teilen ist in `npm test` festgeschrieben. Baubar mit der Sammlung XXL (3.4). | ✅ v0.5 |
 
 ## 2. Nichtfunktionale Anforderungen
 
@@ -94,7 +94,9 @@ Größen-Zuordnung: Die Bahnelemente heißen bei Hubelino nach ihrer Länge. Kur
 | Kugeln | `kugeln` | 2 | 4 | 4 | 26 | 4 | 4 |
 | Teile im Set | | 45 | 123 | 213 | 585 | 55 | 128 |
 
-- **Start-Vorlage:** Baukasten maxi (213 Teile). Die frühere Schätzung „großes Set 352 Teile" ist nicht mehr enthalten; ein gespeicherter Bestand bleibt als „Eigener Bestand" erhalten.
+- **Start-Vorlage:** Baukasten maxi (213 Teile).
+- **Sammlung XXL** (`xxl-sammlung`): keine offizielle Schachtel, sondern die Sammlung, für die die Riesigen Bahnen gerechnet sind – 4× Baukasten mega + 2× Bahnelemente-Set 128 = 792 Bahnelemente, rund 3200 Bausteine, 24 Start-/Zielstücke, 80 Tunneldächer, 112 Kugeln. Die Zahl der Bausteine ist eine Schätzung für die hohen Stütztürme (bis 61 cm); sie lässt sich mit gewöhnlichen Duplo-Steinen auffüllen. Im Bestands-Tab steht sie als „Empfohlene Sammlung“, nicht als offizieller Set-Inhalt.
+ Die frühere Schätzung „großes Set 352 Teile" ist nicht mehr enthalten; ein gespeicherter Bestand bleibt als „Eigener Bestand" erhalten.
 - **Grundplatten** (mini 1, basis 2, maxi 1, mega 2) und die **18 Sonderbauteile** des mega-Sets (Trichter, Katapult, Schwinge, Wippe, Weiche, Kugelpumpe, Reflektor, Rohr, Kugelführung) sind nicht modelliert und tauchen in der Teileliste nicht auf.
 - **Nicht enthalten** sind die Erweiterungs-Sets (Trichter, Schwinge, Katapult, Wippe, Weiche, Kugelpumpe, Rutsche, Hammerschlag, Kugelfalle) und die ältere KiGa-Reihe: Sie bestehen überwiegend aus Sonderteilen, die die Engine nicht verplant.
 - Die Familie kann jede Zahl im Tab „Mein Bestand" korrigieren (inkl. Duplo-Zugabe); damit wird die Vorlage automatisch zu „Eigener Bestand".
@@ -107,6 +109,9 @@ Feste, handentworfene Bahnen ohne Zufall (FR-13, FR-14). Ein Modell ist eine Fol
 - **Format (Array):** `id`, `name`, `desc`, `set` (Preset aus 3.4), `start` = [x, y, Richtung, Start-Ebene], `sequence` (beginnt mit `start`, endet mit `end`), optional `tunnels` (Indizes in `sequence` für feste Tunneldächer; ohne Angabe vergibt `finalize` wie beim Generator zufällig).
 - **Bahn-Notation (Text):** zeilenweise `id:`, `name:`, `beschreibung:`, `set:`, `start: Spalte Reihe Richtung Ebene`, `teile: …` und `tunnel: 3 9 14`; `#` ist Kommentar, `s8*3` heißt „Teil dreimal“, Zeilen ohne Schlüssel setzen `teile`/`tunnel` fort. Richtung als `o/ost`, `s/süd`, `w/west`, `n/nord` oder `0–3`. Details im Kopf von `src/trackParser.js`.
 - **Prüfer:** `parseTrack()` meldet Notationsfehler mit Zeilennummer. `traceModel()` rechnet die Folge anschließend Teil für Teil auf dem Raster nach – wie `buildModelPlan()` sie verplant: Rastergrenzen, Kollisionen (gleiche oder benachbarte Ebene verboten), Ebenen-Monotonie bis Ebene 0, Kanal-Anschluss (Ausgang n = Einstieg n+1), Tunneldach nur auf Teilen mit `tun` (mittlere/lange Bahn/Rutsche), Bestand je Teiltyp inklusive Tunneldächern. `validatePlan()` prüft danach den fertigen Plan (Höhenprofil endet auf Ebene 0, Bounding-Box, Statistik, Stütztürme, Bestand) und hinterlegt Warnungen (z. B. lange Flachstrecke) als `plan.checks` für die Anzeige.
+- **Aufbau der Riesen (Etagen-Karussell):** Jede Etage ist eine Reihe mit einer Rutsche; am Reihenende dreht die **Wenderutsche** (`wr6`) um 180° und fällt eine Ebene. Zusammen sind das zwei Ebenen pro Etage, deshalb liegen Reihen derselben Spur vier Ebenen auseinander – Rutschen (die zwei Ebenen belegen) stören sich nicht, und der Prüfer akzeptiert die Staffelung. Reihen aus kurzen Teilen (4er) halten dabei die Flachstrecken zwischen zwei Rutschen kurz, obwohl die Bahn über 200 Teile hat.
+- **Warum 200 Teile so hoch bauen:** Höhe = Zahl der Rutschen. Bei etwa 680–730 Noppen Strecke und einer Rutsche alle ~20 Noppen ergibt das 28–32 Etagen (53–61 cm). Weniger Etagen hieße längere Flachstrecken, mehr Etagen einen noch höheren Turm.
+- **Schwelle „lange Flachstrecke“:** von 14 auf **24 Noppen** (rund 38 cm) angehoben. Auf dem glatten Kanal rollt die Kugel nach einer Rutsche deutlich weiter als 38 cm; erst ab 40 Noppen warnt der Prüfer nachdrücklich. Die fünf kleinen Modelle (16 Noppen) sind damit ohne Hinweis.
 - **Fehlerverhalten:** Ist eine Bahn fehlerhaft, zeigt ihre Modellkarte die Meldung des Prüfers; die übrige Bibliothek bleibt nutzbar. Ein Fehler in der Notation kostet nie den ganzen Tab.
 - **Tests:** `npm test` (`scripts/check-tracks.mjs`) prüft Teilekatalog, alle Notations-Texte, alle Modelle (bauen, nachrechnen, Determinismus, Bestand), Parser-Negativfälle (Kollision, falsche Ebene, Tunnel auf Kurve, Rand, Bestand) und Stichproben des Zufallsgenerators.
 - **Koordinaten:** werden so normalisiert, dass die Bounding-Box bei (0,0) beginnt – daraus entstehen die Positionsangaben (Spalte/Reihe) in der Schritt-für-Schritt-Anleitung.
