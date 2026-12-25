@@ -96,6 +96,7 @@ export default function App() {
   useEffect(() => {
     saveState({ size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId });
   }, [size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId]);
+  useEffect(() => { setStepSel(0); }, [plan]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(""), 3000);
