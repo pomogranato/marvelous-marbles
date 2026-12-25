@@ -2,7 +2,7 @@
 
 **Zweck:** Zufällige Kugelbahn-Baupläne für steckbausteinkompatible Kugelbahnsysteme (insbesondere Hubelino), abgestimmt auf den tatsächlichen Teile-Bestand einer Familie, als bebilderte Schritt-für-Schritt-Anleitung zum Nachbauen und Verifizieren.
 
-**Status: v0.3**. Diese Spec ist lebendig: Neue Anforderungen und Erkenntnisse aus dem Nachbauen fließen hier ein.
+**Status: v0.4**. Diese Spec ist lebendig: Neue Anforderungen und Erkenntnisse aus dem Nachbauen fließen hier ein.
 
 ---
 
@@ -25,11 +25,13 @@ Die ersten sechs Anforderungen sind die ursprüngliche Familien-Wunschliste vom 
 | FR-11 | **PDF-Export** der Anleitung zum Ausdrucken. | 🔜 Roadmap |
 | FR-12 | **3D-Vorschau** der Bahn: Echte Three.js-Szene mit massiven Vollziegel-Bahnelementen wie die Original-Teile (halbrunde, eingelassene Laufrinne, glatte Oberseiten ohne Noppen; Kehre/Wenderutsche mit Noppen-Podest in der Mitte), Noppen auf Grundplatte und Stützturm-Bausteinen, Tunneldach als aufgesetzter Ziegel mit 6 Noppen und halbrunder Ausnehmung, Trichter/Becher an Start/Ziel, Schattenwurf, voreingestellten Perspektiven (Anleitung, Draufsicht, Vogelperspektive, Seitansicht – die Draufsicht ist nur eine Perspektive derselben Szene), Drehung/Zoom per Buttons (kein Drag/Touch/Scroll) und Baufortschritt-Regler (Baustände). | ✅ v0.2 |
 | FR-13 | **Fertige Bauanleitungen**: Feste, handentworfene Modelle ohne Zufall als eigener Tab „Fertige Anleitungen“ – mit 3D-Mini-Vorschau, derselben 3D-Ansicht, Schritt-für-Schritt-Anleitung, Stückliste und Höhenprofil wie generierte Bahnen. Offizielle Hubelino-Originalanleitungen werden wegen Urheberrechts verlinkt (hubelino.de/anleitungen), nicht kopiert. | ✅ v0.3 |
+| FR-14 | **Große, fest hinterlegte Bahnen**: Zusätzlich zur Bibliothek vier große, spannende Bahnen (bis 9 Ebenen, 37 Teile, 15 Über-/Unterführungen) – nicht zufällig, sondern fest gespeichert. Die Teilefolgen stehen in einer eigenen **Bahn-Notation** (`src/trackTexts.js`) und werden von einem **Parser samt Prüfer** (`src/trackParser.js`) gelesen: Rastergrenzen, Kollisionen, Ebenenverlauf, Kanal-Anschluss, Tunneldach-Regeln und Set-Bestand werden vor dem Anzeigen geprüft; Fehler erscheinen als Meldung auf der Modellkarte statt als kaputter Bauplan. | ✅ v0.4 |
 
 ## 2. Nichtfunktionale Anforderungen
 
 - **Determinismus:** Gleicher (Größe, Stil, Bestand, Seed) ergibt immer denselben Plan. Grundlage: mulberry32-PRNG, seeded per String-Hash.
 - **Robustheit:** Klemmende Generierungsläufe werden automatisch wiederholt (bis 250 Versuche pro Seed, danach bis zu 5 abgeleitete Seeds); scheitert alles, erscheint eine verständliche Meldung mit Handlungsvorschlag.
+- **Prüfbarkeit:** Bahn-Parser und Prüfer (`src/trackParser.js`) sind pur und ohne UI-Abhängigkeit, damit sie im Browser und in Node laufen; `npm test` prüft damit Katalog, Notation, alle fertigen Bahnen und Stichproben des Generators.
 - **Reine Engine:** `src/engine.js` enthält keine UI-Abhängigkeiten (pure Funktionen), damit sie testbar bleibt und später auch außerhalb von React (z. B. CLI, Server) laufen kann.
 - **3D-Darstellung:** `src/track3d.js` baut die Geometrie rein aus Engine-Daten (pure Abhängigkeit: three.js); die 3D-Ansicht (`src/Scene3D.jsx`) ist von der Engine entkoppelt.
 - **Lokal & offline:** Die App läuft vollständig im Browser ohne Backend; Bestand, Einstellungen und Verlauf werden lokal gespeichert (localStorage).
@@ -99,10 +101,14 @@ Größen-Zuordnung: Die Bahnelemente heißen bei Hubelino nach ihrer Länge. Kur
 
 ### 3.5 Fertige Modelle (src/models.js)
 
-Feste, handentworfene Bahnen ohne Zufall (FR-13). Ein Modell ist eine Folge von Teil-Schlüsseln aus dem Teilekatalog (3.3); der Builder `buildModelPlan()` reicht den Cursor wie der Generator von Teil zu Teil weiter und erzeugt denselben Plan-Datentyp (inkl. Kanal-Polylinien, Stütztürmen, Höhenprofil, Statistik). Fertige Modelle nutzen dadurch dieselben Ansichten (3D, Schritte, Stückliste) wie generierte Bahnen.
+Feste, handentworfene Bahnen ohne Zufall (FR-13, FR-14). Ein Modell ist eine Folge von Teil-Schlüsseln aus dem Teilekatalog (3.3); der Builder `buildModelPlan()` reicht den Cursor wie der Generator von Teil zu Teil weiter und erzeugt denselben Plan-Datentyp (inkl. Kanal-Polylinien, Stütztürmen, Höhenprofil, Statistik). Fertige Modelle nutzen dadurch dieselben Ansichten (3D, Schritte, Stückliste) wie generierte Bahnen.
 
-- **Format:** `id`, `name`, `desc`, `set` (Preset aus 3.4), `start` = [x, y, Richtung, Start-Ebene], `sequence` (beginnt mit `start`, endet mit `end`), optional `tunnels` (Indizes in `sequence` für feste Tunneldächer; ohne Angabe vergibt `finalize` wie beim Generator zufällig).
-- **Validierung:** Kollisionsfreiheit, Ende auf Ebene 0 und Set-Grenzen werden beim Bau geprüft; fehlerhafte Modelle zeigen eine Fehlermeldung statt eines Plans.
+- **Zwei Quellen:** kleine und mittlere Bahnen als handentworfene Folge (Array in `models.js`), die großen Bahnen als Text in der **Bahn-Notation** (`src/trackTexts.js`, FR-14).
+- **Format (Array):** `id`, `name`, `desc`, `set` (Preset aus 3.4), `start` = [x, y, Richtung, Start-Ebene], `sequence` (beginnt mit `start`, endet mit `end`), optional `tunnels` (Indizes in `sequence` für feste Tunneldächer; ohne Angabe vergibt `finalize` wie beim Generator zufällig).
+- **Bahn-Notation (Text):** zeilenweise `id:`, `name:`, `beschreibung:`, `set:`, `start: Spalte Reihe Richtung Ebene`, `teile: …` und `tunnel: 3 9 14`; `#` ist Kommentar, `s8*3` heißt „Teil dreimal“, Zeilen ohne Schlüssel setzen `teile`/`tunnel` fort. Richtung als `o/ost`, `s/süd`, `w/west`, `n/nord` oder `0–3`. Details im Kopf von `src/trackParser.js`.
+- **Prüfer:** `parseTrack()` meldet Notationsfehler mit Zeilennummer. `traceModel()` rechnet die Folge anschließend Teil für Teil auf dem Raster nach – wie `buildModelPlan()` sie verplant: Rastergrenzen, Kollisionen (gleiche oder benachbarte Ebene verboten), Ebenen-Monotonie bis Ebene 0, Kanal-Anschluss (Ausgang n = Einstieg n+1), Tunneldach nur auf Teilen mit `tun` (mittlere/lange Bahn/Rutsche), Bestand je Teiltyp inklusive Tunneldächern. `validatePlan()` prüft danach den fertigen Plan (Höhenprofil endet auf Ebene 0, Bounding-Box, Statistik, Stütztürme, Bestand) und hinterlegt Warnungen (z. B. lange Flachstrecke) als `plan.checks` für die Anzeige.
+- **Fehlerverhalten:** Ist eine Bahn fehlerhaft, zeigt ihre Modellkarte die Meldung des Prüfers; die übrige Bibliothek bleibt nutzbar. Ein Fehler in der Notation kostet nie den ganzen Tab.
+- **Tests:** `npm test` (`scripts/check-tracks.mjs`) prüft Teilekatalog, alle Notations-Texte, alle Modelle (bauen, nachrechnen, Determinismus, Bestand), Parser-Negativfälle (Kollision, falsche Ebene, Tunnel auf Kurve, Rand, Bestand) und Stichproben des Zufallsgenerators.
 - **Koordinaten:** werden so normalisiert, dass die Bounding-Box bei (0,0) beginnt – daraus entstehen die Positionsangaben (Spalte/Reihe) in der Schritt-für-Schritt-Anleitung.
 - **Urheberschutz:** Die offiziellen Hubelino-Originalanleitungen (PDFs) sind urheberrechtlich geschützt und werden im Tab verlinkt (hubelino.de/anleitungen), nicht kopiert. Die enthaltenen Modelle sind eigene Entwürfe im Hubelino-Stil; lizenzierte Original-Daten könnten im gleichen Format ergänzt werden.
 
@@ -115,7 +121,7 @@ Feste, handentworfene Bahnen ohne Zufall (FR-13). Ein Modell ist eine Folge von 
    - Auf Ebene 0: kurzer Auslauf, dann Zielstück (passt es nicht: weiterlaufen oder Versuch abbrechen); Mindest- und Maximallänge werden durchgesetzt
 3. **Kollisionen:** gleiche Zelle auf gleicher oder benachbarter Ebene ist verboten; Abstand ≥ 2 Ebenen = erlaubte Über-/Unterführung (zählt als Spannungspunkt).
 4. **Finalisierung:** Tunnel auf lange Bahnen/Rutschen, Stütztürme (Abstand ≥ 3 Noppen, lange Teile beidseitig, Warnung wenn Bahn darunter durchläuft → versetzen), Baustein-Bedarf (×1,15 Puffer), Kanal-Polylinien für Plan/Animation, Höhenprofil, Statistik, Spannungs-/Schwierigkeitswert, Bahnname.
-5. **Validierung (bei der Entwicklung):** Besitz-Grenzen, Kollisionsfreiheit, Ebenen-Monotonie (endet auf 0), Kanal-Kontinuität (Ausstieg n = Eintritt n+1), Rastergrenzen; über hunderte Seeds je Größe/Set-Kombination geprüft.
+5. **Validierung (bei der Entwicklung, heute `npm test`):** Besitz-Grenzen, Kollisionsfreiheit, Ebenen-Monotonie (endet auf 0), Kanal-Kontinuität (Ausstieg n = Eintritt n+1), Rastergrenzen; über hunderte Seeds je Größe/Set-Kombination geprüft.
 
 ## 5. Verifikations-Loop (Mensch & App)
 
