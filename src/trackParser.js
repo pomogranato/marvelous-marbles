@@ -213,15 +213,15 @@ export function traceModel(model) {
       : `Die Bahn rutscht unter Ebene 0 (Ende auf Ebene ${level}).`);
   }
   if (startLevel === 0) warnings.push("Start-Ebene 0: Ohne Gefälle rollt die Kugel nicht von selbst.");
-  if (startLevel > 10) warnings.push(`Start-Ebene ${startLevel}: sehr hoher Turm – Stützen brauchen viel Bausteine und müssen standsicher sein.`);
+  if (startLevel > 20) warnings.push(`Höchster Turm: ${startLevel} Bausteine (rund ${Math.round(startLevel * 1.9)} cm) – baut ihn an eine Wand und mit breiten Stützen.`);
 
   for (const key of Object.keys(used)) {
     const need = used[key], have = inv[key] || 0;
     if (need > have) errors.push(`Bestand: ${need}× ${invName(key)} nötig, im Set „${model.set}“ sind nur ${have}.`);
   }
   const maxFlatRun = Math.max(maxFlat, flat);
-  if (maxFlatRun > 24) warnings.push(`${Math.round(maxFlatRun)} Noppen ohne Gefälle am Stück: Die Kugel wird dort sehr langsam, besser eine zusätzliche Rutsche einbauen.`);
-  else if (maxFlatRun > 14) warnings.push(`${Math.round(maxFlatRun)} Noppen ohne Gefälle am Stück: Die Kugel wird dort sichtbar langsamer.`);
+  if (maxFlatRun > 40) warnings.push(`${Math.round(maxFlatRun)} Noppen ohne Gefälle am Stück (rund ${Math.round(maxFlatRun * 1.6)} cm): Die Kugel wird dort sehr langsam, besser eine zusätzliche Rutsche einbauen.`);
+  else if (maxFlatRun > 24) warnings.push(`${Math.round(maxFlatRun)} Noppen ohne Gefälle am Stück: Die Kugel wird dort sichtbar langsamer.`);
 
   const tunnels = Array.isArray(model.tunnels) ? model.tunnels : [];
   const seen = new Set();
@@ -305,8 +305,8 @@ export function validatePlan(plan, inv) {
     }
     if ((plan.tun || 0) > (budget.tunnel || 0)) errors.push(`Bestand: ${plan.tun} Tunneldächer, nur ${budget.tunnel || 0} im Set.`);
   }
-  if (plan.maxFlat > 24) warnings.push(`Lange Flachstrecke (${Math.round(plan.maxFlat)} Noppen) – die Kugel wird dort sehr langsam.`);
-  else if (plan.maxFlat > 14) warnings.push(`Flachstrecke von ${Math.round(plan.maxFlat)} Noppen – die Kugel wird dort langsamer.`);
+  if (plan.maxFlat > 40) warnings.push(`Lange Flachstrecke (${Math.round(plan.maxFlat)} Noppen) – die Kugel wird dort sehr langsam.`);
+  else if (plan.maxFlat > 24) warnings.push(`Flachstrecke von ${Math.round(plan.maxFlat)} Noppen – die Kugel wird dort langsamer.`);
   return done({});
 }
 

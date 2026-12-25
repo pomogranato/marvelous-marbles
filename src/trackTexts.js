@@ -1,78 +1,101 @@
 /* ============================================================
-   Große, fertige Bahnen in der Bahn-Notation
+   Riesige, fertige Bahnen in der Bahn-Notation
 
-   Jede Bahn ist hier als Text beschrieben (Format und Prüfungen:
+   Jede Bahn ist hier als Text beschrieben (Format und Pruefungen:
    src/trackParser.js). models.js liest die Texte beim Start ein und
-   baut daraus Baupläne; ein Fehler in der Notation oder ein
-   Entwurfsfehler (Kollision, falsche Ebene, fehlendes Teil) führt
+   baut daraus Bauplaene; ein Fehler in der Notation oder ein
+   Entwurfsfehler (Kollision, falsche Ebene, fehlendes Teil) fuehrt
    auf der Modellkarte zu einer Meldung statt zu einem kaputten Plan.
 
-   Die Teilefolgen wurden mit der Engine gesucht (gewichteter Random
-   Walk auf dem Stud-Raster) und anschließend vom Prüfer nachgerechnet;
-   nachprüfbar mit `npm test` (scripts/check-tracks.mjs).
+   Aufbau der drei Riesen: ein Etagen-Karussell. Jede Etage ist eine
+   Reihe mit einer Rutsche; die Wenderutsche am Reihenende dreht um 180
+   Grad und faellt eine Ebene. Zusammen sind das zwei Ebenen pro Etage,
+   deshalb liegen Reihen derselben Spur vier Ebenen auseinander - und
+   Rutschen (die zwei Ebenen belegen) stoeren sich nicht.
+
+   Die Teilefolgen wurden mit der Engine gesucht und vom Pruefer
+   nachgerechnet; nachpruefbar mit `npm test` (scripts/check-tracks.mjs).
+
+   ACHTUNG: Diese Bahnen brauchen die Sammlung XXL (4x Baukasten mega
+   + 2x Bahnelemente-Set 128). Mit einem einzelnen Set sind sie nicht
+   baubar - die Stueckliste zeigt, was fehlt.
    ============================================================ */
 
 export const TRACK_TEXTS = [
-  /* ------------------------------------------------------------------
-     9 Ebenen, 35 Teile, 15 Über-/Unterführungen, zwei Kreuzungen.
-     ------------------------------------------------------------------ */
   `
-# Giganten-Achterbahn: die wilde Fahrt über den ganzen Tisch
-id: giganten-achterbahn
-name: Giganten-Achterbahn
-beschreibung: Neun Ebenen, 35 Teile und 15 Über- und Unterführungen – die Kugel kreuzt ihre eigene Bahn immer wieder. Die Königsdisziplin aus dem mega-Set.
-set: mega585
-start: 16 12 ost 9
-tunnel: 4 11 19 25 27 29 32
-teile: start c4l s2 r4 c2l s2 cr4l c2l c4r s2 s4 cr4r
-  c2r c4l cr4r c2r c4l cr4l s4 cr4l c2l c4r r2 c2l s4
-  c4l r4 c2l s4 c2l x2 r4 s2 c4l end
+# Wolkenkratzer: 211 Teile, 32 Etagen
+id: wolkenkratzer
+name: Wolkenkratzer
+beschreibung: Die höchste Bahn der Sammlung: 32 Etagen, 211 Teile und 180 Über-/Unterführungen. Die Kugel karrt Etage für Etage um die eigene Achse nach unten – ein Bauwerk für die ganze Sammlung XXL.
+set: xxl-sammlung
+start: 0 0 ost 32
+tunnel: 2 36 59 84 111 135 159 168 176 183 192 200
+teile: start s4 s2 s2 s4 s2 s4 r2 s2 s4 s2 s2 s2 s2
+  s2 wr6 s4 s2 s2 s2 s2 s2 s2 s2 r2 s2 s2 s4
+  s2 s4 s2 wr6 s2 s2 s2 s4 s2 s2 s4 r4 s2 s2
+  s2 s2 s2 s2 s2 wr6 s2 s4 s2 s4 s2 s2 s4 r2
+  s2 s4 s4 s2 s2 wr6 s2 s4 s2 s2 s2 s2 s4 r4
+  s2 s2 s2 s2 s2 s2 s2 wr6 s4 s4 s2 s4 s2 s4
+  r4 s2 s2 s2 s2 s4 wr6 s2 s2 s2 s2 s2 s2 s2
+  s2 s4 r4 s2 s4 s2 s4 wr6 s2 s2 s2 s2 s4 s2
+  s4 r4 s2 s2 s2 s4 s2 s2 wr6 s2 s4 s4 s2 s2
+  s2 s2 r2 s2 s4 s2 s2 s2 s4 wr6 s2 s2 s2 s2
+  s2 s2 s2 s4 r2 s2 s2 s2 s2 s2 s2 s2 s4 wr6
+  s4 s4 s4 s4 s4 r2 s4 s4 s4 s4 wr6 s4 s4 s4
+  s4 s4 r4 s4 s4 s4 wr6 s4 s4 s4 s4 s4 r4 s4
+  s4 s4 wr6 s4 s4 s4 s4 s4 r2 s4 s4 s4 s4 wr6
+  s4 s4 s4 s4 s4 r4 s8 s8 wr6 s8 s8 r2 s8 r2
+  end
 `,
 
-  /* ------------------------------------------------------------------
-     Die längste Bahn der Bibliothek: 35 Teile, über 140 Noppen Strecke.
-     ------------------------------------------------------------------ */
   `
-# Riesen-Schlange: lang, verschlungen, mit Kehren und Wenden
-id: riesen-schlange
-name: Riesen-Schlange
-beschreibung: Über 130 Noppen Strecke und 32 Teile: Die Bahn schlängelt sich in weiten Bögen, mit Kehre und Wenderutsche einmal quer über den Tisch. Am Ende fährt die Kugel unter der eigenen Start-Geraden hindurch.
-set: mega585
-start: 23 20 west 9
-tunnel: 3 4 6 10 12 14 16 28
-teile: start c2l s8 r4 c4r s8 wr6 c4l cr4r s4 c4r r4 c4r s8
-  cr4r s8 c4r cr4l x2 c4l cr4l s2 c2l c2r c2l r2 c2l s4 r2
-  c4r s4 end
+# Etagen-Karussell: 212 Teile, 30 Etagen
+id: etagen-karussell
+name: Etagen-Karussell
+beschreibung: 30 Etagen und 212 Teile: breite Reihen, kurze Rutschen, 58 cm hoch. Das Karussell dreht sich Etage für Etage nach unten, mit 179 Über- und Unterführungen.
+set: xxl-sammlung
+start: 0 0 ost 30
+tunnel: 7 22 33 45 69 94 117 147 154 159 165 171 177 182 188 193
+teile: start s2 s2 s2 s2 s2 s4 s2 s4 r4 s2 s2 s2 s2
+  s4 s2 s4 wr6 s2 s2 s2 s4 s2 s2 s2 s4 r4 s2
+  s2 s2 s4 s4 s4 wr6 s2 s2 s2 s2 s2 s4 s4 s4
+  r4 s2 s4 s4 s4 wr6 s2 s4 s2 s2 s2 s2 s4 s2
+  r2 s2 s2 s2 s2 s2 s2 s2 s2 s2 wr6 s2 s4 s2
+  s2 s2 s2 s4 s2 r4 s2 s2 s2 s2 s2 s2 s2 s2
+  wr6 s2 s4 s2 s2 s4 s2 s2 s2 r4 s2 s2 s4 s2
+  s4 s2 wr6 s2 s2 s2 s4 s2 s2 s2 s2 s2 r2 s2
+  s2 s2 s4 s2 s4 s2 wr6 s2 s2 s2 s2 s2 s2 s4
+  s4 r2 s2 s2 s2 s2 s4 s2 s2 s2 wr6 s2 s2 s2
+  s2 s2 s2 s2 s4 s2 r4 s2 s4 s4 s4 s4 wr6 s4
+  s4 s4 s4 s4 r4 s4 s4 s4 s4 wr6 s4 s4 s4 s4
+  s4 r2 s4 s4 s4 s4 s4 wr6 s4 s4 s4 s4 s4 r4
+  s4 s4 s4 s4 wr6 s4 s4 s4 s4 s4 r4 s4 s4 s4
+  s4 wr6 s4 s8 s8 r2 s8 s8 wr6 s8 s8 r4 s8 r2
+  s8 end
 `,
 
-  /* ------------------------------------------------------------------
-     Viele Tunnel, viele Rutschen: die Kugel taucht ständig ab.
-     ------------------------------------------------------------------ */
   `
-# Tunnel-Labyrinth: elf Tunneldächer, 37 Teile
-id: tunnel-labyrinth
-name: Tunnel-Labyrinth
-beschreibung: 37 Teile und elf Tunneldächer: Die Kugel verschwindet im Dunkeln und taucht ganz woanders wieder auf. Wer die Tunnel zählt, kommt beim Nachbauen ins Schwitzen.
-set: mega585
-start: 6 17 sued 9
-tunnel: 3 4 7 13 14 16 17 19 23 28 31
-teile: start c2l s4 r4 c2l c4l r4 x2 c2l c2r s2 c2r r4
-  s4 c4r r4 s8 cr4r s4 w6 r2 c2l r4 c4l c2r c4l c2l r4
-  s2 c2l s4 c2r r2 c4r c2r c2l end
-`,
-
-  /* ------------------------------------------------------------------
-     Die große Bahn fürs maxi-Set (213 Teile): 7 Ebenen, 28 Teile.
-     ------------------------------------------------------------------ */
-  `
-# Turbo-Karussell: die große Bahn fürs maxi-Set
-id: turbo-karussell
-name: Turbo-Karussell
-beschreibung: Auch ohne mega-Set riesig: sieben Ebenen, 28 Teile und neun Kreuzungen – lauter kurze Rutschen, damit die Kugel im Karussell nie zu langsam wird.
-set: maxi213
-start: 13 19 ost 7
-tunnel: 10 17 18 21
-teile: start cr4r x2 c2l s2 c4l cr4l c2r c4l r4 c2l s2 cr4l
-  c2r s2 c2r s4 r4 c4r c4r r4 c4l c2r r2 c2r s2 c4r end
-`,
+# Tunnel-Turm: 206 Teile, 28 Etagen
+id: tunnel-turm
+name: Tunnel-Turm
+beschreibung: 206 Teile, 28 Etagen, über 30 Tunneldächer: Auf dieser Bahn verschwindet die Kugel fast in jeder Etage einmal im Dunkeln. Der kürzeste der drei Riesen, aber der tunnelreichste.
+set: xxl-sammlung
+start: 0 0 ost 28
+tunnel: 3 12 21 23 30 37 39 43 52 57 70 75 79 86 90 101 107 113 128 134 143 150 156 161 166 168 170 173 175 178 180 183
+teile: start s2 s4 s2 s4 s2 s2 s2 s2 r2 s2 s4 s2 s2
+  s4 s2 s2 wr6 s2 s2 s4 s4 s4 s2 s4 r2 s2 s2
+  s2 s4 s2 s2 s2 wr6 s4 s2 s4 s4 s4 s2 r4 s2
+  s4 s2 s2 s2 s4 wr6 s2 s2 s2 s4 s2 s4 s2 s2
+  r4 s2 s2 s2 s2 s4 s2 s2 wr6 s2 s2 s2 s2 s4
+  s4 s2 s2 r2 s4 s2 s4 s2 s4 s2 wr6 s4 s2 s2
+  s2 s4 s2 s2 s4 r4 s4 s2 s2 s2 s2 s2 wr6 s2
+  s2 s2 s4 s2 s2 s2 s4 r2 s4 s2 s4 s2 s2 s2
+  s4 wr6 s2 s2 s4 s2 s2 s2 s2 s2 s2 r2 s2 s2
+  s2 s4 s2 s4 s2 wr6 s2 s4 s2 s2 s2 s2 s4 s2
+  r2 s2 s4 s2 s2 s2 s2 s4 wr6 s4 s4 s2 s2 s2
+  s2 s4 r4 s2 s2 s2 s4 s4 s2 wr6 s2 s4 s4 s4
+  s4 s4 r2 s4 s4 s4 s4 wr6 s4 s4 s4 s4 s4 r2
+  s4 s4 s4 s4 s4 wr6 s4 s4 s4 s4 s4 r4 s4 s4
+  s4 s4 wr6 s8 s8 r2 s8 s8 r4 end
+`
 ];

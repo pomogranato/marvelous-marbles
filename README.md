@@ -27,7 +27,7 @@ Diese Anforderungen sind die ursprüngliche Familien-Wunschliste (Dezember 2026)
 - 📋 **Stückliste**: gebraucht vs. vorhanden, inklusive geschätzter Stütz-Bausteine
 - 🔍 **Kugel-Check**: automatische Prüfungen (stets abwärts, keine Kollisionen, keine zu langen Flachstrecken)
 - 🏆 **Verifikation & Verlauf**: Bewertung gebauter Bahnen, jede Bahn über ihren Code jederzeit exakt reproduzierbar
-- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (9 eigene Entwürfe von mini bis mega) mit 3D-Mini-Vorschau, 3D-Ansicht, Schritt-für-Schritt und Stückliste – darunter vier richtig große Bahnen (bis 9 Ebenen, 37 Teile, 15 Über-/Unterführungen, über 130 Noppen Strecke) – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
+- 📖 **Fertige Bauanleitungen**: Feste Modell-Bibliothek (8 eigene Entwürfe von mini bis riesig) mit 3D-Mini-Vorschau, 3D-Ansicht, Schritt-für-Schritt und Stückliste – darunter drei **Riesen-Bahnen mit über 200 Teilen** (bis 32 Etagen, 731 Noppen Strecke, 180 Über-/Unterführungen, 61 cm hoch) – plus Link zu den offiziellen Hubelino-Original-PDFs (urheberrechtlich geschützt, daher verlinkt statt kopiert)
 - ✅ **Bahn-Prüfer**: Jede fertige Bahn wird vor dem Anzeigen nachgerechnet (Raster, Kollisionen, Ebenen, Kanal-Anschluss, Bestand). Die großen Bahnen stehen als Text in einer eigenen Bahn-Notation und werden von einem Parser gelesen; `npm test` prüft alles.
 - 🧰 **Bestandsverwaltung**: Set-Vorlagen der originalen Hubelino-Kugelbahn-Sets (Baukasten mini/basis/maxi/mega, Bahnelemente-Set 55 und 128) und freie Zähler je Teiltyp
 - 🐭🦊🐲 **Größen** klein/mittel/groß und **Stile** (gemischt, kurvenreich, rasant)
@@ -81,7 +81,9 @@ Details und Regeln: **[docs/SPEC.md](docs/SPEC.md)**
 
 ## Neue (große) Bahn hinzufügen
 
-Die großen fertigen Bahnen stehen in **[src/trackTexts.js](src/trackTexts.js)** als Text; ein Eintrag sieht so aus:
+Die großen fertigen Bahnen stehen in **[src/trackTexts.js](src/trackTexts.js)** als Text; sie haben mindestens
+200 Teile (das prüft `npm test`) und brauchen die **Sammlung XXL** (4× Baukasten mega + 2× Bahnelemente-Set 128,
+im Tab „Mein Bestand“ als Empfehlung hinterlegt). Ein Eintrag sieht so aus:
 
 ```
 id: riesen-schlange
@@ -102,7 +104,8 @@ teile: start c2l s8 r4 c4r s8 wr6
 - `tunnel:` Indizes (ab 1) der Teile, die ein Tunneldach bekommen – nur mittlere/lange Bahnen und Rutschen.
 
 Danach `npm test` laufen lassen: Der Prüfer rechnet die Folge Teil für Teil nach und meldet Kollisionen, Ebenensprünge,
-Lücken im Laufkanal, verbotene Tunneldächer und fehlende Teile im Set – mit Zeilen- bzw. Teilnummer.
+Lücken im Laufkanal, verbotene Tunneldächer und fehlende Teile im Set – mit Zeilen- bzw. Teilnummer. Bahnen unter
+200 Teilen gelten dort als Fehler.
 
 ## Roadmap
 
