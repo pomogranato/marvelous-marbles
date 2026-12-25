@@ -10,12 +10,12 @@ import { COLORS, tp, DIRS, RGT } from "./engine";
 
 /* Maße in Noppen-Einheiten (1 Noppe = 1.0) */
 export const LH = 1.0;          // Hoehe einer Ebene (= 1 Baustein)
-const FLOOR_T = 0.16;           // Fahrbahndicke
-const WALL_T = 0.34;            // Wanddicke des Laufkanals
-const WALL_H = 0.30;            // Wandhoehe ueber Fahrbahn
-const CH_W = 0.45;              // halbe Innenbreite des Kanals
-const EDGE_D = CH_W + WALL_T / 2; // Noppen-Mittellinie auf der Wand
-const STUD_R = 0.24;
+/* Bahnelement: massiver Vollziegel, in dessen Oberseite die Laufrinne
+   als halbrunde Mulde eingelassen ist (wie beim Original). Die
+   Rollhoehe (Kanalsohle) liegt BODY_TOP ueber der Ziegelunterkante. */
+const BODY_TOP = 0.62;         // Hoehe der Kanalsohle ueber Ziegelunterkante
+const BODY_H = 0.97;           // Ziegelhoehe (wie 1 Baustein)
+const STUD_R = 0.24;           // Noppen (Grundplatte, Tuerme)
 const STUD_H = 0.17;
 export const MARBLE_R = 0.42;
 const TOWER_W = 0.9;
@@ -42,7 +42,7 @@ function samplePath(p) {
     total += raw[i].distanceTo(raw[i - 1]);
     dist.push(total);
   }
-  const z0 = p.level * LH;
+  const z0 = p.level * LH + BODY_TOP;
   const pts = raw.map((q, i) => {
     const frac = total > 0 ? dist[i] / total : 0;
     const z = z0 - (p.drop ? frac * LH : 0);
@@ -56,20 +56,36 @@ function samplePath(p) {
   return { pts, total };
 }
 
-/* U-Profil des Laufkanals: geschlossener Umriss in (lateral, vertikal).
-   Fahrbahnoberkante liegt bei v = 0, Noppen auf Wandoberkante v = WALL_H. */
+/* Profil eines Bahnelements wie im Original: massiver Ziegelkoerper
+   (Breite 2 Noppen, Hoehe BODY_H), in dessen Oberseite die Laufrinne
+   als halbrunde Mulde eingelassen ist. Die Kanalsohle liegt bei v = 0
+   (Rollhoehe), die Ziegelunterkante bei v = -BODY_TOP.
+   Keine Noppen auf den Randwulsten – die Original-Bahnelemente haben
+   glatte Oberseiten, Noppen nur auf Bausteinen und Grundplatten. */
 function channelOutline() {
-  const wo = CH_W + WALL_T;
-  return [
-    [-wo, -FLOOR_T],
-    [wo, -FLOOR_T],
-    [wo, WALL_H],
-    [CH_W, WALL_H],
-    [CH_W, 0],
-    [-CH_W, 0],
-    [-CH_W, WALL_H],
-    [-wo, WALL_H],
+  const bot = -BODY_TOP;
+  const top = BODY_H - BODY_TOP;
+  const crest = top - 0.02;          // Hoehe der Randwulst-Obenkante
+  const rimInner = crest - 0.05;     // Muldenrand
+  const bowlR = 0.62;                // halbe Muldenbreite
+  const o = [
+    [-1.0, bot],
+    [1.0, bot],
+    [1.0, top - 0.23],
+    [0.97, top - 0.11],
+    [0.87, top - 0.02],
+    [0.81, crest],
   ];
+  /* Mulde: Parabel vom rechten Rand zur Mitte und links wieder hoch */
+  for (const i of [3, 2, 1, 0, -1, -2, -3]) {
+    const f = i / 3;
+    o.push([f * bowlR, rimInner * f * f]);
+  }
+  o.push([-0.81, crest]);
+  o.push([-0.87, top - 0.02]);
+  o.push([-0.97, top - 0.11]);
+  o.push([-1.0, top - 0.23]);
+  return o;
 }
 
 /* Extrudiert einen Umriss [[l,v],...] entlang einer Abtastfolge.
@@ -130,7 +146,8 @@ function atDist(samples, total, d) {
   };
 }
 
-/* Noppe als Einheitsgeometrie (Achse = z) */
+/* Noppe als Einheitsgeometrie (Achse = z) – nur fuer Grundplatte,
+   Baustein-Tuerme und Terminal, nicht fuer Bahnelemente. */
 function studGeometry() {
   const g = new THREE.CylinderGeometry(STUD_R, STUD_R, STUD_H, 14);
   g.translate(0, 0, STUD_H / 2);
@@ -146,64 +163,75 @@ function addStud(group, x, y, z, mat) {
   group.add(s);
 }
 
-/* Noppen entlang beider Wand-Oberkanten im 1-Noppen-Raster */
-function addEdgeStuds(group, samples, total, mat) {
-  for (let d = 0.5; d < total - 0.05; d += 1) {
-    const q = atDist(samples, total, d);
-    const L = new THREE.Vector3().crossVectors(UP, q.t).normalize();
-    for (const side of [-1, 1]) {
-      const pos = q.p.clone().addScaledVector(L, side * EDGE_D);
-      addStud(group, pos.x, pos.y, pos.z + WALL_H, mat);
-    }
-  }
-}
-
-/* Tunneldach: Bogenprofil ueber einem Streckenabschnitt */
+/* Tunneldach wie das Original "6er Tunnel": massiver rechteckiger
+   Ziegel (3x2 Noppen), der mit einer halbrunden Ausnehmung unten
+   ueber das Bahnelement stuelpft; oben 6 Noppen. */
 function tunnelMesh(p, samples, total, mat) {
+  const g = new THREE.Group();
   const half = Math.min(1.05, total / 3);
   const d0 = total / 2 - half, d1 = total / 2 + half;
-  const n = 14;
+  const n = 10;
   const sub = [];
   for (let i = 0; i <= n; i++) {
     const q = atDist(samples, total, d0 + (d1 - d0) * (i / n));
     sub.push({ p: q.p.clone().addScaledVector(UP, 0.1), t: q.t });
   }
-  /* Bogen: aeußere Halbkreisbahn, innen zurueck */
-  const Ro = CH_W + WALL_T + 0.22, Ri = Ro - 0.18;
-  const outline = [];
-  const steps = 12;
-  for (let i = 0; i <= steps; i++) {
-    const a = Math.PI + (i / steps) * Math.PI; /* 180° -> 360° (linke -> rechte Seite) */
-    outline.push([Math.cos(a) * Ro, 0.35 + Math.sin(a) * Ro]);
+  const base = BODY_H - BODY_TOP - 0.06;   // sitzt auf den Randwulsten auf
+  const top = base + 0.86;                  // Ziegelhoehe
+  const boreR = 0.62, boreH = 0.55;         // halbrunde Ausnehmung unten
+  const outline = [
+    [-1.0, top],
+    [1.0, top],
+    [1.0, base],
+    [boreR, base],
+  ];
+  for (let i = 0; i <= 8; i++) {
+    const t = (i / 8) * Math.PI;
+    outline.push([Math.cos(t) * boreR, base + Math.sin(t) * boreH]);
   }
-  for (let i = steps; i >= 0; i--) {
-    const a = Math.PI + (i / steps) * Math.PI;
-    outline.push([Math.cos(a) * Ri, 0.35 + Math.sin(a) * Ri]);
-  }
+  outline.push([-1.0, base]);
   const geo = geometryFrom(sub, outline);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  return mesh;
+  g.add(mesh);
+  /* 6 Noppen oben (2 Reihen quer, 3 entlang) */
+  for (const f of [0.18, 0.5, 0.82]) {
+    const q = atDist(samples, total, d0 + (d1 - d0) * f);
+    const L = new THREE.Vector3().crossVectors(UP, q.t).normalize();
+    for (const side of [-0.5, 0.5]) {
+      addStud(g, q.p.x + L.x * side, q.p.y + L.y * side, q.p.z + 0.1 + top, mat);
+    }
+  }
+  return g;
 }
 
-/* Terminal (Start/Ziel): Platte + Noppen, Start mit Trichter, Ziel mit Becher */
+/* Kehre/Wenderutsche: wie im Original steht in der Mitte der 180°-
+   Kehre ein kleines Podest (2x2) mit 4 Noppen. */
+function addUTurnPad(group, p, mat) {
+  const c = tp([3, 3], p.dir, [p.ox, p.oy]);
+  const z0 = (p.level - (p.drop ? 1 : 0)) * LH;
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, BODY_H), mat);
+  pad.position.set(c[0], c[1], z0 + BODY_H / 2);
+  pad.castShadow = true;
+  pad.receiveShadow = true;
+  group.add(pad);
+  for (const dx of [-0.45, 0.45]) for (const dy of [-0.45, 0.45]) {
+    addStud(group, c[0] + dx, c[1] + dy, z0 + BODY_H, mat);
+  }
+}
+
+/* Terminal (Start/Ziel): massiver Sockel bis zur Rollhoehe, Start mit
+   Trichter, Ziel mit Becher – wie das Original-Terminal ohne Noppengitter */
 function buildTerminal(p, mat) {
   const g = new THREE.Group();
-  const z0 = (p.k === "start" ? p.level : 0) * LH;
+  const z0 = (p.k === "start" ? p.level : 0) * LH + BODY_TOP;
   const cx = p.bx + p.bw / 2, cy = p.by + p.bh / 2;
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(p.bw, p.bh, 0.35), mat);
-  slab.position.set(cx, cy, z0 - 0.175);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(p.bw, p.bh, BODY_TOP), mat);
+  slab.position.set(cx, cy, z0 - BODY_TOP / 2);
   slab.castShadow = true;
   slab.receiveShadow = true;
   g.add(slab);
-  for (let dx = -0.5; dx < p.bw - 0.4; dx += 1) {
-    for (let dy = -0.5; dy < p.bh - 0.4; dy += 1) {
-      const sx = p.bx + 0.5 + dx, sy = p.by + 0.5 + dy;
-      if (Math.hypot(sx - cx, sy - cy) < 0.3) continue;
-      addStud(g, sx, sy, z0, mat);
-    }
-  }
   if (p.k === "start") {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.13, 10, 24), mat);
     ring.rotation.x = Math.PI / 2;
@@ -318,12 +346,12 @@ export function buildTrack(plan, opts) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       g.add(mesh);
-      addEdgeStuds(g, pts, total, mat);
+      if (p.k === "w6" || p.k === "wr6") addUTurnPad(g, p, mat);
       if (p.def.cross) {
         /* Kreuzung: Querkanaele andeuten (Rillen quer zur Fahrbahn) */
         for (const qc of [[1, 0], [1, 2]]) {
           const a = tp(qc, p.dir, [p.ox, p.oy]);
-          const z = p.level * LH;
+          const z = p.level * LH + BODY_TOP;
           const groove = new THREE.Mesh(
             new THREE.BoxGeometry(1.55, 0.3, 0.05), mat);
           groove.position.set(a[0], a[1], z + 0.02);
@@ -348,12 +376,12 @@ export function buildTrack(plan, opts) {
     }
     /* Terminals: Kugel startet im Startstueck-Center, endet im Becher */
     if (p.k === "start") {
-      const q = new THREE.Vector3(p.bx + p.bw / 2, p.by + p.bh / 2, p.level * LH + 0.5);
+      const q = new THREE.Vector3(p.bx + p.bw / 2, p.by + p.bh / 2, p.level * LH + BODY_TOP + 0.1);
       marblePts.push(q, q.clone().add(new THREE.Vector3(0.9, 0, 0)));
       marbleIdx.push(index, index);
     }
     if (p.k === "end") {
-      const q = new THREE.Vector3(p.bx + p.bw / 2, p.by + p.bh / 2, 0 + 0.55);
+      const q = new THREE.Vector3(p.bx + p.bw / 2, p.by + p.bh / 2, BODY_TOP + 0.2);
       marblePts.push(q);
       marbleIdx.push(index);
     }
