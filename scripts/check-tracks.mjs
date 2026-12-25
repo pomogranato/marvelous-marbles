@@ -50,13 +50,12 @@ section("1. Teilekatalog (src/pieces.json)");
 
 /* ---------- 2. Bahn-Notation ---------- */
 section("2. Bahn-Notation (src/trackTexts.js)");
-const parsedTexts = TRACK_TEXTS.map((text, i) => {
+TRACK_TEXTS.forEach((text, i) => {
   const res = parseTrack(text);
   const label = res.model.id || "Text " + (i + 1);
   if (!res.ok) for (const e of res.errors) fail(`${label}: ${e}`);
   else pass(`${label}: ${res.model.sequence.length} Teile gelesen`);
   for (const w of res.warnings) console.log(`  ⚠ ${label}: ${w}`);
-  return res;
 });
 {
   const ids = MODELS.map((m) => m.id);

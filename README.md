@@ -39,7 +39,7 @@ npm install
 npm run dev      # Entwicklungsserver
 npm run build    # Produktions-Build nach dist/
 npm run preview  # Build lokal ansehen
-npm test         # alle fertigen Bahnen prüfen (Parser + Nachrechnen)
+npm test         # alle fertigen Bahnen prüfen (Parser + Nachrechnen, Node 22+)
 ```
 
 ## Projektstruktur
