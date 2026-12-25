@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { tp, D, COLORS, SIZES, STYLES, PRESETS, PIECE_ROWS, generateAny } from "./engine";
+import { COLORS, SIZES, STYLES, PRESETS, PIECE_ROWS, generateAny } from "./engine";
 import { MODELS, buildModelPlan } from "./models";
 import Scene3D from "./Scene3D";
 
@@ -13,110 +13,6 @@ const PERSP = {
   vogel: { label: "🦅 Vogelperspektive", az: 2.2, el: 55, hint: "Steil von oben schräg" },
   seite: { label: "👀 Seitansicht", az: Math.PI / 2, el: 8, hint: "Fast auf Augenhöhe" },
 };
-
-function smoothPath(pts) {
-  if (!pts || pts.length < 2) return "";
-  const f = (n) => (Math.round(n * 100) / 100);
-  let d = "M" + f(pts[0][0]) + "," + f(pts[0][1]);
-  if (pts.length === 2) { d += " L" + f(pts[1][0]) + "," + f(pts[1][1]); return d; }
-  for (let i = 1; i < pts.length - 1; i++) {
-    const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-    d += " Q" + f(pts[i][0]) + "," + f(pts[i][1]) + " " + f(mx) + "," + f(my);
-  }
-  const last = pts[pts.length - 1];
-  d += " L" + f(last[0]) + "," + f(last[1]);
-  return d;
-}
-function chevronPts(pts) {
-  if (!pts || pts.length < 2) return null;
-  const a = pts[pts.length - 2], b = pts[pts.length - 1];
-  const dx = b[0] - a[0], dy = b[1] - a[1];
-  const L = Math.hypot(dx, dy) || 1;
-  const ux = dx / L, uy = dy / L;
-  const tip = [b[0] + ux * 0.26, b[1] + uy * 0.26];
-  const p1 = [b[0] - uy * 0.17 - ux * 0.1, b[1] + ux * 0.17 - uy * 0.1];
-  const p2 = [b[0] + uy * 0.17 - ux * 0.1, b[1] - ux * 0.17 - uy * 0.1];
-  return [tip, p1, p2];
-}
-
-/* ---------- Bauplan-Grafik ---------- */
-function PlanSvg({ plan, upto, hl, marble, mini, showTowers }) {
-  if (!plan || !plan.ok) return null;
-  const all = plan.pieces;
-  const shown = upto == null ? all : all.slice(0, upto + 1);
-  const bb = plan.bbox;
-  const pad = mini ? 0.6 : 1.2;
-  const vb = (bb[0] - pad) + " " + (bb[1] - pad) + " " + (bb[2] + pad * 2) + " " + (bb[3] + pad * 2);
-  const sorted = [...shown].sort((a, b) => a.level - b.level);
-  const marblePts = [];
-  for (const p of all) for (const c of (upto == null ? p.chan : [])) marblePts.push(c);
-  const marbleD = smoothPath(marblePts);
-  const dur = Math.max(4, Math.round(plan.travel / 6));
-  return (
-    <svg viewBox={vb} className="w-full h-auto" style={mini ? { maxHeight: 150 } : null}>
-      <rect x={bb[0] - pad} y={bb[1] - pad} width={bb[2] + pad * 2} height={bb[3] + pad * 2} rx={0.5} fill="#EDF2EC" />
-      {(() => {
-        const dots = [];
-        const x0 = Math.floor(bb[0]) - 1, x1 = Math.ceil(bb[0] + bb[2]) + 1, y0 = Math.floor(bb[1]) - 1, y1 = Math.ceil(bb[1] + bb[3]) + 1;
-        for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) dots.push(<circle key={"d" + x + "_" + y} cx={x + 0.5} cy={y + 0.5} r={0.055} fill="#00000018" />);
-        return dots;
-      })()}
-      {sorted.map((p, i) => {
-        const isHl = hl != null && all[hl] === p;
-        const color = p.k === "start" || p.k === "end" ? COLORS.start : COLORS[p.k];
-        const chev = p.k !== "end" ? chevronPts(p.chan) : null;
-        const badgeTxt = p.k === "start" ? "▲" : p.drop ? p.level + "→" + (p.level - 1) : "" + p.level;
-        return (
-          <g key={i}>
-            <rect x={p.bx + 0.09} y={p.by + 0.09} width={p.bw - 0.18} height={p.bh - 0.18} rx={0.24}
-              fill={isHl ? "#FF9800" : color} stroke="rgba(0,0,0,0.22)" strokeWidth={0.07} opacity={upto != null && !isHl ? 0.55 : 1} />
-            <path d={smoothPath(p.chan)} fill="none" stroke="#FFFFFF" strokeWidth={0.3} strokeLinecap="round" opacity={upto != null && !isHl ? 0.8 : 1} />
-            {p.def.cross ? (
-              <path d={smoothPath([tp([1, 0], p.dir, [p.ox, p.oy]), tp([1, 2], p.dir, [p.ox, p.oy])])} fill="none" stroke="#FFFFFF" strokeWidth={0.22} strokeDasharray="0.18 0.14" opacity={0.85} />
-            ) : null}
-            {chev ? <polygon points={chev.map((c) => c[0] + "," + c[1]).join(" ")} fill="rgba(0,0,0,0.4)" /> : null}
-            {p.tunnel && (upto == null || all[hl] === p) ? (
-              <g>
-                <rect x={p.bx + p.bw / 2 - 1.05} y={p.by + 0.12} width={2.1} height={p.bh - 0.24} rx={0.35} fill="#455A64" opacity={0.92} />
-                <rect x={p.bx + p.bw / 2 - 0.85} y={p.by + 0.3} width={0.5} height={p.bh - 0.6} rx={0.2} fill="#FFFFFF" opacity={0.25} />
-              </g>
-            ) : null}
-            {p.k === "start" ? (
-              <g>
-                <circle cx={p.ox + 1} cy={p.oy + 1} r={0.3} fill="#FFFFFF" stroke="rgba(0,0,0,0.3)" strokeWidth={0.05} />
-                <text x={p.bx + p.bw / 2} y={p.by - 0.25} fontSize={0.62} textAnchor="middle" fill="#37474F" fontWeight="bold">START</text>
-              </g>
-            ) : null}
-            {p.k === "end" ? (
-              <g>
-                <circle cx={p.ox + 1} cy={p.oy + 1} r={0.32} fill="#FFFFFF" stroke="rgba(0,0,0,0.3)" strokeWidth={0.05} />
-                <text x={p.bx + p.bw / 2} y={p.by + p.bh + 0.72} fontSize={0.62} textAnchor="middle" fill="#37474F" fontWeight="bold">ZIEL</text>
-              </g>
-            ) : null}
-            {p.k !== "start" && !mini ? (
-              <g>
-                <circle cx={p.entry[0]} cy={p.entry[1]} r={p.drop ? 0.56 : 0.42} fill="#FFFFFF" stroke="rgba(0,0,0,0.25)" strokeWidth={0.06} />
-                <text x={p.entry[0]} y={p.entry[1] + (p.drop ? 0.18 : 0.17)} fontSize={p.drop ? 0.42 : 0.5} textAnchor="middle" fill="#37474F" fontWeight="bold">{badgeTxt}</text>
-              </g>
-            ) : null}
-          </g>
-        );
-      })}
-      {showTowers && upto == null ? plan.towers.map((t, i) => (
-        <g key={"t" + i}>
-          <rect x={t.cell[0] + 0.16} y={t.cell[1] + 0.16} width={0.68} height={0.68} rx={0.16} fill="#8D6E63" stroke="rgba(255,255,255,0.7)" strokeWidth={0.06} />
-          <text x={t.cell[0] + 0.5} y={t.cell[1] + 0.62} fontSize={0.42} textAnchor="middle" fill="#FFFFFF" fontWeight="bold">{t.h}</text>
-          {t.shifted ? <circle cx={t.cell[0] + 0.82} cy={t.cell[1] + 0.2} r={0.17} fill="#F44336" stroke="#fff" strokeWidth={0.05} /> : null}
-        </g>
-      )) : null}
-      {marble && upto == null && marbleD ? (
-        <circle r={0.26} fill="#263238" stroke="#FFFFFF" strokeWidth={0.07}>
-          <animateMotion dur={dur + "s"} repeatCount="indefinite" path={marbleD} />
-        </circle>
-      ) : null}
-    </svg>
-  );
-}
 
 /* ---------- Höhenprofil ---------- */
 function Profile({ plan }) {
@@ -186,6 +82,7 @@ export default function App() {
   const [history, setHistory] = useState(saved?.history || []);
   const [flash, setFlash] = useState("");
   const [modelId, setModelId] = useState(saved?.modelId || null);
+  const [stepSel, setStepSel] = useState(0);
 
   const P = PERSP[persp] || PERSP.anleitung;
   const azNow = az == null ? P.az : az;
@@ -199,6 +96,7 @@ export default function App() {
   useEffect(() => {
     saveState({ size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId });
   }, [size, style, presetId, inv, seed, marbleOn, persp, zoom, history, modelId]);
+  useEffect(() => { setStepSel(0); }, [plan]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(""), 3000);
@@ -473,7 +371,7 @@ export default function App() {
             <div className="bg-white rounded-2xl shadow p-5">
               <h3 className="font-bold mb-1">📖 Fertige Bauanleitungen</h3>
               <p className="text-sm text-slate-600 mb-2">
-                Feste Modelle zum Nachbauen – ganz ohne Würfeln. Wählt eine Anleitung aus, seht euch das fertige Bauwerk in 2D und 3D an und baut es Schritt für Schritt nach.
+                Feste Modelle zum Nachbauen – ganz ohne Würfeln. Wählt eine Anleitung aus, seht euch das fertige Bauwerk in der 3D-Ansicht an und baut es Schritt für Schritt nach.
               </p>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Die <b>offiziellen Original-Anleitungen von Hubelino</b> (PDFs zu allen Sets) findet ihr auf{" "}
@@ -493,7 +391,7 @@ export default function App() {
                   <p className="text-xs text-slate-500 mb-2">{model.desc}</p>
                   {mp.ok ? (
                     <>
-                      <PlanSvg plan={mp} mini />
+                      <Scene3D plan={mp} mini az={0.61} el={32} zoom={1.15} marble={false} showTowers />
                       <div className="flex flex-wrap gap-1.5 my-2 text-[11px]">
                         <Chip tone="bg-amber-100 text-amber-800">{mp.pieces.length} Bauteile</Chip>
                         <Chip tone="bg-amber-100 text-amber-800">Start: Ebene {mp.startLevel}</Chip>
@@ -523,9 +421,30 @@ export default function App() {
               <ol className="list-decimal ml-5 text-sm space-y-1 text-slate-600">
                 <li>Sucht euch die Teile aus der Stückliste zusammen (Tab Stückliste).</li>
                 <li>Baut zuerst alle Stütztürme. Steckt dann die Bahnelemente der Reihe nach, vom Start zum Ziel.</li>
-                <li>Die Positionsangabe zeigt, wo das Teil liegt: Spalte = Buchstabe (von links), Reihe = Zahl (von oben). Der Pfeil zeigt die Laufrichtung der Kugel.</li>
+                <li>Die Positionsangabe zeigt, wo das Teil liegt: Spalte = Buchstabe (von links), Reihe = Zahl (von oben). Klickt eine Schritt-Karte an, dann zeigt die 3D-Ansicht oben das Teil orange hervorgehoben und die bisher gebaute Bahn.</li>
                 <li>Zuletzt Tunneldächer aufstecken, Kugel aufs Startstück, los geht's!</li>
               </ol>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 className="font-bold">
+                  3D-Ansicht – Schritt {Math.min(stepSel, plan.pieces.length - 1) + 1} von {plan.pieces.length}
+                </h3>
+                <div className="flex rounded-xl overflow-hidden border border-slate-200">
+                  <button onClick={() => setStepSel((s) => Math.max(0, s - 1))}
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50">⟲ Zurück</button>
+                  <button onClick={() => setStepSel((s) => Math.min(plan.pieces.length - 1, s + 1))}
+                    className="px-3 py-2 text-sm font-bold bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-200">Weiter ⟳</button>
+                </div>
+              </div>
+              <Scene3D
+                plan={plan}
+                upto={Math.min(stepSel, plan.pieces.length - 1)}
+                hl={Math.min(stepSel, plan.pieces.length - 1)}
+                az={0.61} el={30} zoom={1} marble={false} showTowers
+              />
+              <p className="text-xs text-slate-500 mt-2">Orange: das Teil aus dem gewählten Schritt. Halbtransparent: Rest der Bahn, der noch fehlt.</p>
             </div>
 
             <div className="bg-white rounded-2xl shadow p-5">
@@ -549,7 +468,8 @@ export default function App() {
                 const isStart = p.k === "start";
                 const isEnd = p.k === "end";
                 return (
-                  <div key={i} className="bg-white rounded-2xl shadow p-4">
+                  <div key={i} onClick={() => setStepSel(i)}
+                    className={"bg-white rounded-2xl shadow p-4 cursor-pointer transition " + (stepSel === i ? "ring-2 ring-orange-400" : "hover:shadow-md")}>
                     <div className="flex items-center gap-2 mb-2">
                       <span className="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">{n}</span>
                       <span className="w-3.5 h-3.5 rounded-sm shrink-0" style={{ background: color }} />
@@ -557,8 +477,7 @@ export default function App() {
                         {isStart ? "Startstück auf den höchsten Turm" : isEnd ? "Zielstück: Kugel fängt hier" : "1× " + p.def.name + " (" + p.def.size + ")"}
                       </span>
                     </div>
-                    <PlanSvg plan={plan} upto={i} hl={i} mini />
-                    <div className="mt-2 text-xs text-slate-600 space-y-0.5">
+                    <div className="text-xs text-slate-600 space-y-0.5">
                       <div>📍 Position: <b>{ref([p.ox, p.oy])}</b></div>
                       {!isEnd ? <div>🧭 Ausrichtung: <b>{DIRWORD[p.dir]}</b></div> : null}
                       <div>📶 Ebene: <b>{p.drop ? p.level + " → " + (p.level - 1) + " (Rutsche: 1 Baustein Gefälle)" : "" + p.level}</b></div>
