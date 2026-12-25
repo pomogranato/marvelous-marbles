@@ -15,8 +15,6 @@ export const LH = 1.0;          // Hoehe einer Ebene (= 1 Baustein)
    Rollhoehe (Kanalsohle) liegt BODY_TOP ueber der Ziegelunterkante. */
 const BODY_TOP = 0.62;         // Hoehe der Kanalsohle ueber Ziegelunterkante
 const BODY_H = 0.97;           // Ziegelhoehe (wie 1 Baustein)
-const RIDGE_H = 0.35;          // Hoehe der Randwulste ueber der Kanalsohle
-const BOWL_W = 0.62;           // halbe Breite der Mulde am Rand
 const STUD_R = 0.24;           // Noppen (Grundplatte, Tuerme)
 const STUD_H = 0.17;
 export const MARBLE_R = 0.42;
@@ -180,7 +178,7 @@ function tunnelMesh(p, samples, total, mat) {
   }
   const base = BODY_H - BODY_TOP - 0.06;   // sitzt auf den Randwulsten auf
   const top = base + 0.86;                  // Ziegelhoehe
-  const boreR = 0.62, boreTop = base + 0.55;
+  const boreR = 0.62, boreH = 0.55;         // halbrunde Ausnehmung unten
   const outline = [
     [-1.0, top],
     [1.0, top],
@@ -189,7 +187,7 @@ function tunnelMesh(p, samples, total, mat) {
   ];
   for (let i = 0; i <= 8; i++) {
     const t = (i / 8) * Math.PI;
-    outline.push([Math.cos(t) * boreR, base + Math.sin(t) * boreTop]);
+    outline.push([Math.cos(t) * boreR, base + Math.sin(t) * boreH]);
   }
   outline.push([-1.0, base]);
   const geo = geometryFrom(sub, outline);
